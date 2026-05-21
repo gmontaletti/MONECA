@@ -11,7 +11,8 @@ generate_mobility_data(
   class_clustering = 0.3,
   noise_level = 0.1,
   class_names = NULL,
-  seed = NULL
+  seed = NULL,
+  emission_noise = NULL
 )
 }
 \arguments{
@@ -38,6 +39,19 @@ classes are named "Class 1", "Class 2", etc. Length must equal n_classes.}
 
 \item{seed}{Integer for random seed to ensure reproducible results. Default is NULL
 (no seed set).}
+
+\item{emission_noise}{Optional list controlling injection of label-mobility
+noise. When `NULL` (default) the function is byte-identical to the
+no-noise version. When supplied, must be a list with optional elements:
+* `n_labels_per_class`: integer scalar or integer vector of length
+  `n_classes` giving the number of additional twin codes per latent class
+  (default 1).
+* `emission_strength`: numeric scalar in `[0, 1)` giving the probability
+  that an individual is observed under a twin code rather than the
+  primary code of its latent class (default 0.3).
+* `twin_naming`: character, one of `"suffix"` (default; produces e.g.
+  `"Class 1.a"`, `"Class 1.b"`) or `"numeric"` (e.g. `"Class 1_1"`).
+See Details for the conceptual model.}
 }
 \value{
 A square matrix in moneca format with:
@@ -47,7 +61,14 @@ A square matrix in moneca format with:
     \item{Column margins}{Last row contains destination class totals}
     \item{Grand total}{Bottom-right cell contains total sample size}
   }
-  The matrix includes row and column names for easy interpretation.
+  The matrix includes row and column names for easy interpretation. When
+  `emission_noise` is supplied, the matrix is expanded to the full set of
+  observed codes and carries two attributes:
+  * `true_class_map`: a `data.frame` with columns `observed_code` (matching
+    row/colnames), `true_class` (the latent class name), and `is_primary`
+    (`TRUE` for the primary code of each latent class).
+  * `emission_specification`: the (defaulted) `emission_noise` list, for
+    auditability.
 }
 \description{
 Creates synthetic social mobility tables with configurable patterns that mimic
@@ -76,6 +97,21 @@ Parameter combinations:
   \item High noise = chaotic mobility patterns
   \item Balanced parameters = realistic social mobility
 }
+
+**Label-mobility model.** When `emission_noise` is supplied, the matrix is
+first computed on `n_classes` latent (true) classes exactly as in the
+no-noise case, and only the final step is augmented: each latent class
+\eqn{k} is expanded into `1 + n_labels_per_class[k]` observed codes (one
+primary and one or more "twins"). For every individual whose latent origin
+is \eqn{k}, the observed origin code is drawn independently as
+\eqn{P(\text{primary}_k) = 1 - \text{emission\_strength}} and
+\eqn{P(\text{twin}_{k,t}) = \text{emission\_strength} /
+\text{n\_twins}_k}; the observed destination code is drawn analogously
+from the destination latent class. The resulting matrix on observed codes
+therefore contains both genuine inter-class transitions (smeared across
+each latent class's emission cluster) and spurious within-latent-class
+transitions, the latter being the "label-mobility" signal that downstream
+detectors such as [detect_label_twins()] aim to recover.
 }
 \examples{
 # Basic synthetic data with default parameters
@@ -95,7 +131,7 @@ test_data <- generate_mobility_data(
 professional_data <- generate_mobility_data(
   n_classes = 6,
   n_total = 5000,
-  class_names = c("Upper", "Upper-Middle", "Middle", 
+  class_names = c("Upper", "Upper-Middle", "Middle",
                   "Lower-Middle", "Working", "Lower"),
   immobility_strength = 0.5,
   class_clustering = 0.4,
@@ -110,6 +146,20 @@ fluid_data <- generate_mobility_data(
   noise_level = 0.3
 )
 
+# With label-mobility noise: each true class spawns 2 twin codes
+noisy_data <- generate_mobility_data(
+  n_classes = 4,
+  n_total = 2000,
+  seed = 42,
+  emission_noise = list(
+    n_labels_per_class = 2,
+    emission_strength = 0.25,
+    twin_naming = "suffix"
+  )
+)
+true_map <- attr(noisy_data, "true_class_map")
+head(true_map)
+
 # Use in moneca analysis
 seg <- moneca(test_data, segment.levels = 3)
 \dontrun{
@@ -120,5 +170,6 @@ plot_moneca_ggraph(seg, title = "Synthetic Mobility Analysis")
 \seealso{
 \code{\link{moneca}} for analyzing the generated data,
 \code{\link{generate_example_datasets}} for predefined examples,
-\code{\link{plot_moneca_ggraph}} for visualizing results
+\code{\link{plot_moneca_ggraph}} for visualizing results,
+\code{\link{detect_label_twins}} for recovering planted label-twin pairs
 }

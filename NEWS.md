@@ -1,5 +1,25 @@
 # moneca 1.7.2.9000 (development)
 
+Label-mobility diagnostics and corrections for separating
+semantic-attribution noise from real professional mobility.
+
+## New Features
+
+* `generate_mobility_data()` gains an `emission_noise` argument for
+  injecting controlled label-mobility noise: each true class is
+  expanded into multiple observed codes that share a parent
+  hierarchy and exhibit bidirectional cross-emission. When
+  `emission_noise = NULL` (the default), behaviour is unchanged.
+* New `detect_label_twins()` scores every observed code pair by a
+  TwinScore that combines bidirectional relative-risk reciprocity,
+  low directional asymmetry, and an optional hierarchy bonus when
+  both codes share a parent in an external code hierarchy.
+* New `merge_label_twins()` collapses pairs flagged as twins into
+  super-codes via union-find closure (so chained pairs `A-B`,
+  `B-C` produce a single super-code), preserving the grand total of
+  the mobility matrix. The result is a smaller square matrix with
+  margins ready for `moneca()` or `moneca_fast()`.
+
 ## Notes
 
 * Scalable clustering backends (hierarchical DC-SBM via `moneca_sbm()`,

@@ -54,6 +54,12 @@ reference:
       - compute_asymmetry_scores
       - flag_asymmetric_segments
 
+  - title: "Label Mobility"
+    desc: "Detect and merge label-equivalent code pairs (semantic-attribution mobility)"
+    contents:
+      - detect_label_twins
+      - merge_label_twins
+
   - title: "Auto-Tuning"
     desc: "Automatic parameter optimization"
     contents:
