@@ -333,6 +333,12 @@ detect_label_twins <- function(
 #'   merged code is the concatenation of its members joined by `"+"`),
 #'   `"primary"` (the lexicographically smallest member name), or
 #'   `"first"` (the first member encountered in the merge map).
+#' @param max_group_size Positive integer scalar or `Inf` (default).
+#'   Upper bound on the number of original codes allowed in any single
+#'   super-code. When finite, merges are applied greedily in decreasing
+#'   `twin_score` order and any edge whose acceptance would push the
+#'   resulting component beyond `max_group_size` is dropped. Requires the
+#'   `twins` data.frame to carry a `twin_score` column. See Details.
 #'
 #' @return A square mobility matrix with margins on the super-codes. The
 #'   result carries two attributes:
@@ -341,6 +347,29 @@ detect_label_twins <- function(
 #'       code to its super-code (codes not merged map to themselves).}
 #'     \item{`merged_pairs`}{The input `twins` data.frame.}
 #'   }
+#'   When `max_group_size` is finite and at least one pair was dropped to
+#'   honour the cap, the result also carries `attr(., "dropped_pairs")`,
+#'   a data.frame with the same columns as `twins` listing the discarded
+#'   pairs in the order they were encountered.
+#'
+#' @details
+#' The default transitive closure can chain marginal reciprocities into
+#' a single super-code that spans semantically distant occupational
+#' areas, especially when `twins` is generated from a permissive
+#' `twin_score` cutoff. On real Italian COB data, lowering twin_score
+#' cutoffs without this cap chained marginal reciprocities into
+#' super-codes spanning multiple 2-digit categories; the cap restores
+#' tractable merging at lower cutoffs.
+#'
+#' When `max_group_size` is finite the algorithm is greedy and
+#' Kruskal-like: edges in `twins` are sorted by `twin_score` in
+#' decreasing order (ties broken lexicographically by `(from, to)` for
+#' determinism) and applied one at a time to a union-find structure
+#' tracking component sizes. An edge is accepted only when the union of
+#' the two component sizes does not exceed `max_group_size`; otherwise it
+#' is recorded in `dropped_pairs` and skipped. This is equivalent to
+#' keeping the strongest non-violating edges and is deterministic for a
+#' given input.
 #'
 #' @examples
 #' set.seed(1)
@@ -358,6 +387,14 @@ detect_label_twins <- function(
 #' dim(mob)
 #' dim(merged)
 #'
+#' # Bound the size of any super-code at 2 codes
+#' merged_capped <- merge_label_twins(
+#'   mob, twins,
+#'   super_code_naming = "union",
+#'   max_group_size = 2
+#' )
+#' attr(merged_capped, "dropped_pairs")
+#'
 #' @seealso [detect_label_twins()] for producing `twins`,
 #'   [generate_mobility_data()] for synthetic data with planted noise,
 #'   [moneca_fast()] for downstream clustering.
@@ -366,7 +403,8 @@ detect_label_twins <- function(
 merge_label_twins <- function(
   mat,
   twins,
-  super_code_naming = c("union", "primary", "first")
+  super_code_naming = c("union", "primary", "first"),
+  max_group_size = Inf
 ) {
   super_code_naming <- match.arg(super_code_naming)
 
@@ -390,6 +428,28 @@ merge_label_twins <- function(
   if (!all(c("from", "to") %in% names(twins))) {
     stop("'twins' must contain columns 'from' and 'to'.", call. = FALSE)
   }
+
+  # Validate max_group_size: positive integer scalar or Inf, no NA
+  if (length(max_group_size) != 1L || !is.numeric(max_group_size)) {
+    stop(
+      "'max_group_size' must be a single numeric value (positive integer or Inf).",
+      call. = FALSE
+    )
+  }
+  if (is.na(max_group_size)) {
+    stop("'max_group_size' must not be NA.", call. = FALSE)
+  }
+  if (!is.infinite(max_group_size)) {
+    if (max_group_size <= 0 || max_group_size != trunc(max_group_size)) {
+      stop(
+        "'max_group_size' must be a positive integer or Inf.",
+        call. = FALSE
+      )
+    }
+  } else if (max_group_size < 0) {
+    stop("'max_group_size' must be a positive integer or Inf.", call. = FALSE)
+  }
+  cap_active <- is.finite(max_group_size)
 
   all_names <- rownames(mat)
   if (is.null(all_names)) {
@@ -416,12 +476,83 @@ merge_label_twins <- function(
     return(mat)
   }
 
-  # Compute connected components via union-find
-  components <- .union_find_components(
-    codes = codes,
-    pairs_from = as.character(twins$from),
-    pairs_to = as.character(twins$to)
-  )
+  dropped_pairs <- NULL
+
+  if (cap_active) {
+    if (!"twin_score" %in% names(twins)) {
+      stop(
+        "'max_group_size' requires 'twins' to carry a 'twin_score' column. ",
+        "Use detect_label_twins() to produce it.",
+        call. = FALSE
+      )
+    }
+
+    # Greedy size-capped union-find on a stable ordering: twin_score
+    # descending, then lexicographic (from, to) for ties.
+    ord <- order(
+      -twins$twin_score,
+      as.character(twins$from),
+      as.character(twins$to),
+      method = "radix"
+    )
+    twins_sorted <- twins[ord, , drop = FALSE]
+
+    n_codes <- length(codes)
+    code_idx <- setNames(seq_len(n_codes), codes)
+    parent <- seq_len(n_codes)
+    size_v <- rep(1L, n_codes)
+
+    find_root <- function(i) {
+      root <- i
+      while (parent[root] != root) {
+        root <- parent[root]
+      }
+      while (parent[i] != root) {
+        nxt <- parent[i]
+        parent[i] <<- root
+        i <- nxt
+      }
+      root
+    }
+
+    drop_idx <- integer(0)
+    for (k in seq_len(nrow(twins_sorted))) {
+      a <- code_idx[[as.character(twins_sorted$from[k])]]
+      b <- code_idx[[as.character(twins_sorted$to[k])]]
+      ra <- find_root(a)
+      rb <- find_root(b)
+      if (ra == rb) {
+        # Same component already; nothing to apply and nothing to drop.
+        next
+      }
+      if ((size_v[ra] + size_v[rb]) > max_group_size) {
+        drop_idx <- c(drop_idx, k)
+        next
+      }
+      # Union by size to keep the find_root chains short.
+      if (size_v[ra] < size_v[rb]) {
+        parent[ra] <- rb
+        size_v[rb] <- size_v[rb] + size_v[ra]
+      } else {
+        parent[rb] <- ra
+        size_v[ra] <- size_v[ra] + size_v[rb]
+      }
+    }
+
+    components <- vapply(seq_len(n_codes), find_root, integer(1L))
+
+    if (length(drop_idx) > 0L) {
+      dropped_pairs <- twins_sorted[drop_idx, , drop = FALSE]
+      rownames(dropped_pairs) <- NULL
+    }
+  } else {
+    # Default: standard transitive closure over the pair list
+    components <- .union_find_components(
+      codes = codes,
+      pairs_from = as.character(twins$from),
+      pairs_to = as.character(twins$to)
+    )
+  }
 
   # Derive super-code label per component
   unique_components <- unique(components)
@@ -478,5 +609,8 @@ merge_label_twins <- function(
 
   attr(out, "merge_map") <- merge_map
   attr(out, "merged_pairs") <- twins
+  if (!is.null(dropped_pairs)) {
+    attr(out, "dropped_pairs") <- dropped_pairs
+  }
   out
 }

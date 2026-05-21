@@ -309,7 +309,186 @@ test_that("empty twins df returns input matrix with identity merge_map", {
   expect_equal(nrow(attr(merged, "merged_pairs")), 0L)
 })
 
-# 10. End-to-end recovery -----
+# 10. max_group_size -----
+
+# Build a tiny synthetic mobility matrix with controllable codes
+.make_test_matrix <- function(codes) {
+  k <- length(codes)
+  inner <- matrix(1, nrow = k, ncol = k)
+  diag(inner) <- 5
+  rs <- rowSums(inner)
+  cs <- colSums(inner)
+  gt <- sum(inner)
+  out <- matrix(
+    0,
+    nrow = k + 1L,
+    ncol = k + 1L,
+    dimnames = list(c(codes, "Total"), c(codes, "Total"))
+  )
+  out[seq_len(k), seq_len(k)] <- inner
+  out[seq_len(k), k + 1L] <- rs
+  out[k + 1L, seq_len(k)] <- cs
+  out[k + 1L, k + 1L] <- gt
+  out
+}
+
+test_that("max_group_size = Inf preserves current behaviour (back-compat)", {
+  codes <- c("A", "B", "C", "D", "E")
+  mat <- .make_test_matrix(codes)
+  # Chain A-B, B-C with descending twin_score
+  twins <- data.frame(
+    from = c("A", "B"),
+    to = c("B", "C"),
+    twin_score = c(5, 4),
+    stringsAsFactors = FALSE
+  )
+
+  default_res <- merge_label_twins(mat, twins, super_code_naming = "union")
+  inf_res <- merge_label_twins(
+    mat,
+    twins,
+    super_code_naming = "union",
+    max_group_size = Inf
+  )
+
+  expect_identical(as.vector(default_res), as.vector(inf_res))
+  expect_identical(dim(default_res), dim(inf_res))
+  expect_identical(attr(default_res, "merge_map"), attr(inf_res, "merge_map"))
+  expect_null(attr(default_res, "dropped_pairs"))
+  expect_null(attr(inf_res, "dropped_pairs"))
+  # Both A, B, C collapse into one super-code
+  mm <- attr(default_res, "merge_map")
+  expect_equal(length(unique(mm[c("A", "B", "C")])), 1L)
+})
+
+test_that("max_group_size caps oversized chains and drops lowest-score edges", {
+  codes <- c("A", "B", "C", "D", "E")
+  mat <- .make_test_matrix(codes)
+  # Linear chain A-B-C-D-E with descending twin_score
+  twins <- data.frame(
+    from = c("A", "B", "C", "D"),
+    to = c("B", "C", "D", "E"),
+    twin_score = c(10, 8, 6, 4),
+    stringsAsFactors = FALSE
+  )
+
+  res <- merge_label_twins(
+    mat,
+    twins,
+    super_code_naming = "union",
+    max_group_size = 3
+  )
+
+  mm <- attr(res, "merge_map")
+  dropped <- attr(res, "dropped_pairs")
+
+  # Group {A, B, C} kept by the two strongest edges
+  expect_equal(length(unique(mm[c("A", "B", "C")])), 1L)
+  # D and E are isolated from the ABC group (cap = 3 forbids adding them)
+  expect_false(mm[["A"]] == mm[["D"]])
+  expect_false(mm[["A"]] == mm[["E"]])
+  # By the greedy algorithm, C-D is dropped (would yield size 4 > 3) but
+  # D-E is accepted because at that point both are singletons (size 1+1=2).
+  expect_equal(unname(mm[["D"]]), unname(mm[["E"]]))
+
+  # Dropped pairs: only C-D (score 6) — the edge whose acceptance would
+  # have overflowed the cap.
+  expect_s3_class(dropped, "data.frame")
+  expect_equal(nrow(dropped), 1L)
+  expect_equal(dropped$from, "C")
+  expect_equal(dropped$to, "D")
+  expect_equal(dropped$twin_score, 6)
+})
+
+test_that("max_group_size is deterministic across repeated calls", {
+  codes <- c("A", "B", "C", "D", "E", "F")
+  mat <- .make_test_matrix(codes)
+  twins <- data.frame(
+    from = c("A", "B", "C", "D", "E"),
+    to = c("B", "C", "D", "E", "F"),
+    twin_score = c(9, 7, 5, 3, 1),
+    stringsAsFactors = FALSE
+  )
+
+  r1 <- merge_label_twins(mat, twins, max_group_size = 2)
+  r2 <- merge_label_twins(mat, twins, max_group_size = 2)
+
+  expect_identical(attr(r1, "merge_map"), attr(r2, "merge_map"))
+  expect_identical(attr(r1, "dropped_pairs"), attr(r2, "dropped_pairs"))
+  expect_identical(as.vector(r1), as.vector(r2))
+})
+
+test_that("ties in twin_score break lexicographically on (from, to)", {
+  codes <- c("A", "B", "C", "D")
+  mat <- .make_test_matrix(codes)
+  # Two equal-score edges contend; lex-smaller (A,B) must win
+  twins <- data.frame(
+    from = c("C", "A"),
+    to = c("D", "B"),
+    twin_score = c(5, 5),
+    stringsAsFactors = FALSE
+  )
+
+  # With max_group_size = 2 both edges fit (independent components)
+  res <- merge_label_twins(mat, twins, max_group_size = 2)
+  expect_null(attr(res, "dropped_pairs"))
+
+  # Force a contention by introducing a third edge that bridges the two
+  # equal-score pairs; with cap = 2 only the lex-smallest survives.
+  twins2 <- data.frame(
+    from = c("C", "A", "B"),
+    to = c("D", "B", "C"),
+    twin_score = c(5, 5, 5),
+    stringsAsFactors = FALSE
+  )
+  res2 <- merge_label_twins(mat, twins2, max_group_size = 2)
+  mm2 <- attr(res2, "merge_map")
+  # A-B is lex-first among equal-score edges, so they merge
+  expect_equal(unname(mm2[["A"]]), unname(mm2[["B"]]))
+  # C-D is the next acceptable edge that doesn't violate the cap
+  expect_equal(unname(mm2[["C"]]), unname(mm2[["D"]]))
+  # The bridging B-C edge is dropped
+  dropped2 <- attr(res2, "dropped_pairs")
+  expect_equal(nrow(dropped2), 1L)
+  expect_equal(dropped2$from, "B")
+  expect_equal(dropped2$to, "C")
+})
+
+test_that("max_group_size errors when twin_score column is missing", {
+  codes <- c("A", "B", "C")
+  mat <- .make_test_matrix(codes)
+  twins <- data.frame(
+    from = c("A", "B"),
+    to = c("B", "C"),
+    stringsAsFactors = FALSE
+  )
+
+  expect_error(
+    merge_label_twins(mat, twins, max_group_size = 3),
+    "twin_score"
+  )
+})
+
+test_that("max_group_size validates input: non-positive, NA, non-integer", {
+  codes <- c("A", "B", "C")
+  mat <- .make_test_matrix(codes)
+  twins <- data.frame(
+    from = c("A", "B"),
+    to = c("B", "C"),
+    twin_score = c(5, 3),
+    stringsAsFactors = FALSE
+  )
+
+  expect_error(merge_label_twins(mat, twins, max_group_size = 0))
+  expect_error(merge_label_twins(mat, twins, max_group_size = -1))
+  expect_error(merge_label_twins(mat, twins, max_group_size = NA))
+  expect_error(merge_label_twins(mat, twins, max_group_size = NA_real_))
+  expect_error(merge_label_twins(mat, twins, max_group_size = 2.5))
+  expect_error(merge_label_twins(mat, twins, max_group_size = c(2, 3)))
+  expect_error(merge_label_twins(mat, twins, max_group_size = "3"))
+})
+
+# 11. End-to-end recovery -----
 
 test_that("detect + merge + moneca_fast end-to-end produces a smaller usable matrix", {
   mob <- generate_mobility_data(

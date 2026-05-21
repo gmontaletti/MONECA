@@ -19,6 +19,14 @@ semantic-attribution noise from real professional mobility.
   `B-C` produce a single super-code), preserving the grand total of
   the mobility matrix. The result is a smaller square matrix with
   margins ready for `moneca()` or `moneca_fast()`.
+* `merge_label_twins()` gains a `max_group_size` parameter (default
+  `Inf`, no behaviour change) that bounds the size of any super-code.
+  When finite, merges are applied greedily in decreasing `twin_score`
+  order and edges that would push a component beyond the cap are
+  recorded in a new `dropped_pairs` attribute. Motivated by Italian
+  COB validation: at low twin_score cutoffs the transitive closure
+  chained marginal reciprocities into super-codes spanning multiple
+  2-digit categories; the cap restores tractable merging.
 
 ## Notes
 

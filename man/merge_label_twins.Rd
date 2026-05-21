@@ -7,7 +7,8 @@
 merge_label_twins(
   mat,
   twins,
-  super_code_naming = c("union", "primary", "first")
+  super_code_naming = c("union", "primary", "first"),
+  max_group_size = Inf
 )
 }
 \arguments{
@@ -22,6 +23,13 @@ at least the columns `from` and `to`.}
 merged code is the concatenation of its members joined by `"+"`),
 `"primary"` (the lexicographically smallest member name), or
 `"first"` (the first member encountered in the merge map).}
+
+\item{max_group_size}{Positive integer scalar or `Inf` (default).
+Upper bound on the number of original codes allowed in any single
+super-code. When finite, merges are applied greedily in decreasing
+`twin_score` order and any edge whose acceptance would push the
+resulting component beyond `max_group_size` is dropped. Requires the
+`twins` data.frame to carry a `twin_score` column. See Details.}
 }
 \value{
 A square mobility matrix with margins on the super-codes. The
@@ -31,6 +39,10 @@ A square mobility matrix with margins on the super-codes. The
       code to its super-code (codes not merged map to themselves).}
     \item{`merged_pairs`}{The input `twins` data.frame.}
   }
+  When `max_group_size` is finite and at least one pair was dropped to
+  honour the cap, the result also carries `attr(., "dropped_pairs")`,
+  a data.frame with the same columns as `twins` listing the discarded
+  pairs in the order they were encountered.
 }
 \description{
 Aggregates a mobility matrix by merging code pairs flagged as label
@@ -38,6 +50,25 @@ twins. The merge is transitive: if `(A, B)` and `(B, C)` are both in
 `twins`, all three codes collapse into a single super-code. The result
 is a smaller square mobility matrix (with margins) that can be passed
 directly to [moneca()] or [moneca_fast()].
+}
+\details{
+The default transitive closure can chain marginal reciprocities into
+a single super-code that spans semantically distant occupational
+areas, especially when `twins` is generated from a permissive
+`twin_score` cutoff. On real Italian COB data, lowering twin_score
+cutoffs without this cap chained marginal reciprocities into
+super-codes spanning multiple 2-digit categories; the cap restores
+tractable merging at lower cutoffs.
+
+When `max_group_size` is finite the algorithm is greedy and
+Kruskal-like: edges in `twins` are sorted by `twin_score` in
+decreasing order (ties broken lexicographically by `(from, to)` for
+determinism) and applied one at a time to a union-find structure
+tracking component sizes. An edge is accepted only when the union of
+the two component sizes does not exceed `max_group_size`; otherwise it
+is recorded in `dropped_pairs` and skipped. This is equivalent to
+keeping the strongest non-violating edges and is deterministic for a
+given input.
 }
 \examples{
 set.seed(1)
@@ -54,6 +85,14 @@ twins <- detect_label_twins(mob, reciprocity_min = 1, asymmetry_max = 0.5)
 merged <- merge_label_twins(mob, twins, super_code_naming = "union")
 dim(mob)
 dim(merged)
+
+# Bound the size of any super-code at 2 codes
+merged_capped <- merge_label_twins(
+  mob, twins,
+  super_code_naming = "union",
+  max_group_size = 2
+)
+attr(merged_capped, "dropped_pairs")
 
 }
 \seealso{
