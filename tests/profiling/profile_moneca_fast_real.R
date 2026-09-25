@@ -22,16 +22,13 @@ has_bench <- requireNamespace("bench", quietly = TRUE)
 has_htmlwidgets <- requireNamespace("htmlwidgets", quietly = TRUE)
 has_matrix <- requireNamespace("Matrix", quietly = TRUE)
 
-data_path <- file.path(
-  "/Users/giampaolomontaletti/Documents/funzioni",
-  "data_pipeline/output/dashboard/profession_matrix_8day.rds"
-)
-if (!file.exists(data_path)) {
+source(file.path("tests", "testthat", "helper-lake-fixture.R"))
+if (!lake_fixture_available()) {
   stop(
-    "Real mobility matrix not found at: ",
-    data_path,
-    "\nThis script requires the Lombardy profession fixture. ",
-    "Run profile_moneca_fast.R for the synthetic grid."
+    lake_fixture_reason(),
+    "\nThis script requires the Lombardy profession fixture, now published as ",
+    LAKE_FIXTURE_ID,
+    ". Run profile_moneca_fast.R for the synthetic grid."
   )
 }
 
@@ -41,7 +38,7 @@ dir.create(prof_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(ref_dir, recursive = TRUE, showWarnings = FALSE)
 
 # 2. Fixture -----
-mx_raw <- readRDS(data_path)
+mx_raw <- load_lake_profession_matrix()
 n <- nrow(mx_raw)
 # Drop the last 3 rows/cols (armed forces) to match evaluate_directed_clustering.R.
 mx <- mx_raw[1:(n - 3), 1:(n - 3)]

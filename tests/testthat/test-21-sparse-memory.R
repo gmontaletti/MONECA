@@ -165,15 +165,12 @@ test_that("sparse path preserves Inf edges at zero-expected positions", {
 
 test_that("sparse path matches dense on real 127x127 fixture when available", {
   skip_if_not_installed("Matrix")
-  real_path <- file.path(
-    "/Users/giampaolomontaletti/Documents/funzioni",
-    "data_pipeline/output/dashboard/profession_matrix_8day.rds"
-  )
-  skip_if_not(
-    file.exists(real_path),
-    "real 127x127 fixture not available in this environment"
-  )
-  mx_raw <- readRDS(real_path)
+  # The fixture comes from the data lake (helper-lake-fixture.R). The skip
+  # declares the missing precondition -- dlake, or DATALAKE_DIR -- instead of
+  # hiding behind an absent file: if the lake is reachable the test runs, and
+  # a lake that answers with a broken dataset makes it fail, not skip.
+  skip_if(!lake_fixture_available(), lake_fixture_reason())
+  mx_raw <- load_lake_profession_matrix()
   n <- nrow(mx_raw)
   # Drop the 3 trailing armed-forces rows to match the profiling config
   mx <- mx_raw[1:(n - 3), 1:(n - 3)]

@@ -12,10 +12,16 @@ cat(sprintf("moneca source: %s\n", utils::packageDescription("moneca")$Version))
 prof_dir <- file.path("tests", "profiling", "results")
 ref_dir <- file.path("reference", "moneca")
 
-mx_raw <- readRDS(file.path(
-  "/Users/giampaolomontaletti/Documents/funzioni",
-  "data_pipeline/output/dashboard/profession_matrix_8day.rds"
-))
+source(file.path("tests", "testthat", "helper-lake-fixture.R"))
+if (!lake_fixture_available()) {
+  stop(
+    lake_fixture_reason(),
+    "\nThe fixture is published as ",
+    LAKE_FIXTURE_ID,
+    "."
+  )
+}
+mx_raw <- load_lake_profession_matrix()
 n <- nrow(mx_raw)
 mx <- mx_raw[1:(n - 3), 1:(n - 3)]
 cat(sprintf(
