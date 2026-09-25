@@ -13,3 +13,6 @@ tests/testthat/*.pdf
 .claude/settings.local.json
 reference/
 graphify-out/
+
+# Configurazione locale della macchina: non deve finire su CI
+.Renviron
