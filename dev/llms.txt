@@ -1,0 +1,502 @@
+# moneca: Mobility Network Clustering Analysis
+
+**Author: Giampaolo Montaletti**  
+ORCID: <https://orcid.org/0009-0002-5327-1122>  
+Email: <giampaolo.montaletti@gmail.com>  
+GitHub: <https://github.com/gmontaletti>
+
+moneca (Mobility Network Clustering Analysis) is a comprehensive R
+package for analyzing social mobility patterns through graph-theoretic
+approaches. This package represents a complete rewrite and modernization
+of the original MONECA package, featuring entirely new visualization
+systems, synthetic data generation capabilities, comprehensive testing,
+and modern R programming practices.
+
+## Package History
+
+**moneca** (lowercase, 2024-present) is the current package developed
+and maintained by **Giampaolo Montaletti**. While it implements the core
+clustering algorithm originally proposed by Touboel & Larsen, this
+package features:
+
+- **Entirely new codebase** for visualization using ggraph and tidygraph
+- **Original synthetic data generation system** for reproducible
+  research
+- **Comprehensive test suite** written from scratch  
+- **Modern documentation and vignettes** authored by Giampaolo
+  Montaletti
+- **Complete package infrastructure** redesign and modernization
+- **New analysis functions** including enhanced membership analysis and
+  quality metrics
+
+**Original MONECA** (uppercase, 2017) by Jonas Touboel and Anton Grau
+Larsen provided: - The core clustering algorithm and mathematical
+methodology - Basic implementation of the segmentation approach -
+Original research and theoretical foundation (Touboel & Larsen, 2017)
+
+## Author and Maintainer
+
+**Giampaolo Montaletti** - Package author, developer, and maintainer -
+Complete package modernization and rewrite (2024) - Development of
+modern visualization system - Creation of synthetic data generation
+framework - Implementation of comprehensive testing suite - Authorship
+of current documentation and vignettes
+
+## Features
+
+- **Network-based clustering** of mobility tables using graph theory
+- **Hierarchical segmentation** at multiple analytical levels
+- **Fast implementation** with moneca_fast() for large datasets
+- **Auto-tuning** capabilities for automatic parameter optimization
+- **Modern visualization** with ggplot2 and ggraph
+- **Synthetic data generation** for testing and demonstrations
+- **Comprehensive testing suite** and documentation
+- **igraph compatibility layer** supporting versions 1.3.0+
+
+For scalable clustering backends (hierarchical DC-SBM, with bipartite /
+flow / NMF / DuckDB directions planned), see the sister package
+[`monecascale`](https://github.com/gmontaletti/monecascale).
+
+## Installation
+
+``` r
+
+# Install development version from GitHub
+install.packages("devtools")
+library(devtools)
+install_github("gmontaletti/moneca")
+
+# Install dependencies
+install.packages(c("ggplot2", "ggraph", "igraph", "dplyr", "tidygraph", 
+                   "RColorBrewer", "scales", "toOrdinal"))
+```
+
+## Quick Start
+
+``` r
+
+library(moneca)
+
+# Generate synthetic mobility data
+mobility_data <- generate_mobility_data(
+  n_classes = 6,
+  n_total = 5000,
+  immobility_strength = 0.7,
+  class_clustering = 0.3,
+  seed = 123
+)
+
+# Run MONECA analysis
+seg <- moneca(mobility_data, segment.levels = 3)
+print(seg)
+
+# Modern network visualization
+plot_moneca_ggraph(seg,
+                  node_color = "segment",
+                  title = "Social Mobility Network")
+
+# Ego network analysis
+plot_ego_ggraph(seg, mobility_data, ego_id = 3)
+
+# Analyze segment membership
+membership <- segment.membership(seg)
+print(membership)
+```
+
+## Core Functions
+
+The moneca API includes 37 exported functions organized into functional
+groups:
+
+### Core Analysis Functions
+
+- **moneca()** - Main clustering algorithm with hierarchical
+  segmentation
+- **moneca_fast()** - Fast implementation for large datasets (identical
+  results)
+- **moneca_fast2()** - Clique-free implementation of the
+  [`moneca()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca.md)
+  segmentation, for dense tables
+- **weight.matrix()** - Convert mobility tables to relative risk
+  matrices
+
+### Data Generation
+
+- **generate_mobility_data()** - Create synthetic mobility matrices for
+  testing
+
+### Modern Visualization (ggraph-based)
+
+- **plot_moneca_ggraph()** - Network visualization with segment
+  highlighting
+- **plot_ego_ggraph()** - Ego network analysis and visualization
+- **plot_stair_ggraph()** - Multi-level hierarchical segmentation plots
+- **plot_moneca_dendrogram()** - Dendrogram visualization of
+  hierarchical structure
+- **plot_segment_quality()** - Quality assessment visualization
+
+### Analysis Tools
+
+- **segment.membership()** - Extract segment membership at each level
+- **segment.membership.dataframe()** - Membership as data frame
+- **segment.quality()** - Assess segmentation quality metrics
+- **segment.edges()** - Extract edge weights between segments
+- **segment.colors()** - Get color assignments for segments
+- **vertex.mobility()** - Calculate vertex-level mobility metrics
+
+### Auto-Tuning
+
+- **auto_tune_small_cell_reduction()** - Automatic parameter
+  optimization
+
+### Legacy Visualization (backward compatibility)
+
+- **moneca.plot()** - Base R network plotting
+- **gg.moneca()** - Original ggplot2 visualization
+- **ego.plot()** - Legacy ego network plot
+- **stair.plot()** - Legacy stair plot
+- **layout.matrix()** - Custom layout algorithm for network positioning
+
+## Advanced Usage
+
+### Fast Implementation
+
+For large datasets, use the optimized implementation:
+
+``` r
+
+# Fast implementation (identical results to standard moneca)
+seg_fast <- moneca_fast(mobility_data, segment.levels = 3)
+
+# Works with all visualization and analysis functions
+plot_moneca_ggraph(seg_fast, node_color = "segment")
+```
+
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca_fast2.md)
+reproduces the
+[`moneca()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca.md)
+segmentation without enumerating the cliques of the network. Its
+defaults follow
+[`moneca()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca.md)
+(`has_margins = TRUE`, `reduce_density = FALSE`), while
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca_fast.md)
+uses `"auto"` for both. Use `has_margins = "auto"` for a table without a
+totals row and column. Sparse matrices and the options
+`max.clique.size`, `use.sparse`, `min.density`, `isolates` and
+`progress` are not supported.
+
+``` r
+
+# Clique-free implementation (same segmentation as moneca())
+seg_fast2 <- moneca_fast2(mobility_data, segment.levels = 3, has_margins = "auto")
+```
+
+### Auto-Tuning
+
+Automatically optimize the small.cell.reduction parameter:
+
+``` r
+
+# Use auto-tuning for parameter optimization
+seg_tuned <- moneca(mobility_data, segment.levels = 3, auto_tune = TRUE)
+
+# Advanced: use auto_tune_small_cell_reduction() for more control
+tuning_result <- auto_tune_small_cell_reduction(mobility_data, segment.levels = 3)
+seg <- moneca(mobility_data,
+              segment.levels = 3,
+              small.cell.reduction = tuning_result$best_parameter)
+```
+
+### Enhanced Segment Naming
+
+Improve visualization interpretability with custom labels:
+
+``` r
+
+# Create custom meaningful labels
+custom_labels <- data.frame(
+  name = c("Class 1", "Class 2", "Class 3"),
+  segment_label = c("Executive", "Professional", "Technical"),
+  stringsAsFactors = FALSE
+)
+
+# Use in plotting functions
+plot_moneca_ggraph(seg,
+                  segment_naming = custom_labels,
+                  title = "Occupational Mobility Network")
+```
+
+## Documentation
+
+- **Vignette**: See
+  [`vignette("moneca-introduction")`](https://gmontaletti.github.io/MONECA/dev/articles/moneca-introduction.md)
+  for comprehensive examples
+- **Function help**: Use `?function_name` for detailed documentation
+- **Package overview**:
+  [`?moneca`](https://gmontaletti.github.io/MONECA/dev/reference/moneca.md)
+  for general information
+
+## Development and Testing
+
+The package includes a comprehensive test suite and modern development
+practices:
+
+``` r
+
+# Run tests
+devtools::test()
+
+# Check package
+devtools::check()
+
+# Build vignettes
+devtools::build_vignettes()
+```
+
+## Methodology
+
+MONECA implements a sophisticated algorithm for detecting mobility
+patterns:
+
+1.  **Mobility Matrix Processing**: Converts raw mobility data to
+    relative risk matrices
+2.  **Network Construction**: Creates weighted networks where edges
+    represent mobility flows
+3.  **Clique Detection**: Identifies groups with high internal
+    connectivity using igraph
+4.  **Hierarchical Clustering**: Iteratively aggregates positions into
+    nested segments
+5.  **Quality Assessment**: Provides metrics for evaluating segmentation
+    quality
+
+## Citation
+
+If you use moneca in your research, please cite:
+
+    # Current package:
+    Montaletti, G. (2026). moneca: Mobility Network Clustering Analysis.
+    R package version 1.8.0. https://github.com/gmontaletti/moneca
+
+    # Original algorithm and methodology:
+    Touboel, J., & Larsen, A. G. (2017). Mapping the Social Class Structure:
+    From Occupational Mobility to Social Class Categories Using Network Analysis.
+    Sociology, 51(6), 1257-1276.
+
+## License
+
+GPL-3
+
+## Credits
+
+**Current Package (moneca):** - **Giampaolo Montaletti** - Package
+author, developer, and maintainer - Complete package rewrite and
+modernization - All current documentation and vignettes  
+- Modern visualization system (ggraph/tidygraph) - Synthetic data
+generation framework - Comprehensive testing suite
+
+**Original Algorithm (MONECA):** - **Jonas Touboel** - Original
+clustering algorithm and mathematical methodology - **Anton Grau
+Larsen** - Original MONECA package implementation
+
+## Contributing
+
+We welcome contributions! Please see our contributing guidelines and:
+
+1.  Fork the repository
+2.  Create a feature branch
+3.  Make your changes with tests
+4.  Submit a pull request
+
+## Issues
+
+Report bugs and feature requests at:
+<https://github.com/gmontaletti/moneca/issues>
+
+# Package index
+
+## Core Clustering Functions
+
+Main functions for MONECA clustering analysis
+
+- [`moneca()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca.md)
+  : MONECA - Mobility Network Clustering Analysis
+- [`moneca_fast()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca_fast.md)
+  : MONECA Fast - Memory-Optimized Mobility Network Clustering Analysis
+- [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca_fast2.md)
+  : Clique-Free moneca - Fast Mobility Network Clustering Analysis
+- [`weight.matrix()`](https://gmontaletti.github.io/MONECA/dev/reference/weight.matrix.md)
+  : Calculate Relative Risk Weight Matrix
+
+## Segment Metadata
+
+Structured segment metadata extraction and labelling
+
+- [`moneca_segments()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca_segments.md)
+  : Canonical Segment Metadata for MONECA Results
+- [`get_segment_label()`](https://gmontaletti.github.io/MONECA/dev/reference/get_segment_label.md)
+  : Get Segment Label
+- [`get_segment_map()`](https://gmontaletti.github.io/MONECA/dev/reference/get_segment_map.md)
+  : Get Segment Map at a Given Level
+- [`get_segment_groups()`](https://gmontaletti.github.io/MONECA/dev/reference/get_segment_groups.md)
+  : Get Segment Groups at a Given Level
+- [`get_representative()`](https://gmontaletti.github.io/MONECA/dev/reference/get_representative.md)
+  : Get Representative Node for a Segment
+- [`level.matrix()`](https://gmontaletti.github.io/MONECA/dev/reference/level.matrix.md)
+  : Extract and Label Hierarchical Mobility Matrix
+
+## Segment Analysis
+
+Functions for analyzing and extracting segment information
+
+- [`segment.membership()`](https://gmontaletti.github.io/MONECA/dev/reference/segment.membership.md)
+  : Extract Segment Membership Information
+- [`segment.membership.dataframe()`](https://gmontaletti.github.io/MONECA/dev/reference/segment.membership.dataframe.md)
+  : Generate Segment Membership Dataframe from MONECA Results
+- [`segment.quality()`](https://gmontaletti.github.io/MONECA/dev/reference/segment.quality.md)
+  : Evaluate Segment Quality Metrics
+- [`segment.colors()`](https://gmontaletti.github.io/MONECA/dev/reference/segment.colors.md)
+  : Generate Colors for Segments
+- [`segment.edges()`](https://gmontaletti.github.io/MONECA/dev/reference/segment.edges.md)
+  : Extract Segment Edge Matrix
+- [`vertex.mobility()`](https://gmontaletti.github.io/MONECA/dev/reference/vertex.mobility.md)
+  : Vertex mobility
+
+## Log-Linear Models
+
+Log-linear models for mobility table analysis
+
+- [`fit_mobility_model()`](https://gmontaletti.github.io/MONECA/dev/reference/fit_mobility_model.md)
+  : Fit Log-Linear Models to Mobility Tables
+- [`compare_mobility_models()`](https://gmontaletti.github.io/MONECA/dev/reference/compare_mobility_models.md)
+  : Compare Log-Linear Models for Mobility Tables
+
+## Directed Analysis
+
+Diagnostics for directional asymmetry within segments
+
+- [`compute_asymmetry_scores()`](https://gmontaletti.github.io/MONECA/dev/reference/compute_asymmetry_scores.md)
+  : Compute Asymmetry Scores for MONECA Segments
+- [`flag_asymmetric_segments()`](https://gmontaletti.github.io/MONECA/dev/reference/flag_asymmetric_segments.md)
+  : Flag Segments Exceeding an Asymmetry Threshold
+
+## Label Mobility
+
+Detect and merge label-equivalent code pairs (semantic-attribution
+mobility)
+
+- [`detect_label_twins()`](https://gmontaletti.github.io/MONECA/dev/reference/detect_label_twins.md)
+  : Detect Candidate Label-Twin Code Pairs
+- [`merge_label_twins()`](https://gmontaletti.github.io/MONECA/dev/reference/merge_label_twins.md)
+  : Collapse Label-Twin Pairs into Super-Codes
+
+## Auto-Tuning
+
+Automatic parameter optimization
+
+- [`auto_tune_small_cell_reduction()`](https://gmontaletti.github.io/MONECA/dev/reference/auto_tune_small_cell_reduction.md)
+  : Enhanced Automatic Small Cell Reduction Parameter Tuning with
+  Multi-Objective Optimization
+
+## Modern Visualization
+
+Plotting functions using ggraph
+
+- [`plot_moneca_ggraph()`](https://gmontaletti.github.io/MONECA/dev/reference/plot_moneca_ggraph.md)
+  : Modern Network Visualization for MONECA Results
+- [`plot_moneca_hierarchical()`](https://gmontaletti.github.io/MONECA/dev/reference/plot_moneca_hierarchical.md)
+  : Hierarchical Circular Layout for MONECA Segments
+- [`plot_ego_ggraph()`](https://gmontaletti.github.io/MONECA/dev/reference/plot_ego_ggraph.md)
+  : Ego Network Visualization with ggraph
+- [`plot_stair_ggraph()`](https://gmontaletti.github.io/MONECA/dev/reference/plot_stair_ggraph.md)
+  : Multi-Level Segmentation Visualization (Stair Plot)
+- [`plot_moneca_dendrogram()`](https://gmontaletti.github.io/MONECA/dev/reference/plot_moneca_dendrogram.md)
+  : Plot MONECA Results as a Dendrogram
+- [`plot_segment_quality()`](https://gmontaletti.github.io/MONECA/dev/reference/plot_segment_quality.md)
+  : Visualize Segment Quality Metrics
+
+## Legacy Visualization
+
+Original plotting functions (backward compatibility)
+
+- [`moneca.plot()`](https://gmontaletti.github.io/MONECA/dev/reference/moneca.plot.md)
+  : Legacy Network Plot for MONECA Results
+- [`gg.moneca()`](https://gmontaletti.github.io/MONECA/dev/reference/gg.moneca.md)
+  : Legacy ggplot2 Visualization for moneca Objects
+- [`ego.plot()`](https://gmontaletti.github.io/MONECA/dev/reference/ego.plot.md)
+  : Legacy Ego Network Visualization
+- [`stair.plot()`](https://gmontaletti.github.io/MONECA/dev/reference/stair.plot.md)
+  : Legacy Multi-Level Stair Plot
+- [`layout.matrix()`](https://gmontaletti.github.io/MONECA/dev/reference/layout.matrix.md)
+  : Layout matrix
+
+## Data Generation
+
+Functions for generating synthetic mobility data
+
+- [`generate_mobility_data()`](https://gmontaletti.github.io/MONECA/dev/reference/generate_mobility_data.md)
+  : Generate Realistic Synthetic Mobility Data
+
+## Density Reduction
+
+Functions for matrix density reduction analysis
+
+- [`reduce_density()`](https://gmontaletti.github.io/MONECA/dev/reference/reduce_density.md)
+  : Reduce Density of Large Mobility Matrices
+- [`plot_scree()`](https://gmontaletti.github.io/MONECA/dev/reference/plot_scree.md)
+  : Scree Plot for Component Selection
+- [`print(`*`<density_reduced>`*`)`](https://gmontaletti.github.io/MONECA/dev/reference/print.density_reduced.md)
+  : Print Method for density_reduced Objects
+
+## Package Information
+
+Package documentation and S3 methods
+
+- [`moneca-package`](https://gmontaletti.github.io/MONECA/dev/reference/MONECA-package.md)
+  : moneca: Mobility Network Clustering Analysis
+- [`print(`*`<moneca>`*`)`](https://gmontaletti.github.io/MONECA/dev/reference/print.moneca.md)
+  : Print Method for moneca Objects (Enhanced)
+- [`print(`*`<moneca_segments>`*`)`](https://gmontaletti.github.io/MONECA/dev/reference/print.moneca_segments.md)
+  : Print Method for moneca_segments Objects
+- [`print(`*`<moneca_loglinear>`*`)`](https://gmontaletti.github.io/MONECA/dev/reference/print.moneca_loglinear.md)
+  : Print Method for moneca_loglinear Objects
+- [`print(`*`<moneca_model_comparison>`*`)`](https://gmontaletti.github.io/MONECA/dev/reference/print.moneca_model_comparison.md)
+  : Print Method for moneca_model_comparison Objects
+- [`print(`*`<first_level_summary>`*`)`](https://gmontaletti.github.io/MONECA/dev/reference/print.first_level_summary.md)
+  : Print first level summary
+- [`print(`*`<moneca_tuning>`*`)`](https://gmontaletti.github.io/MONECA/dev/reference/print.moneca_tuning.md)
+  : Print Method for MONECA Tuning Results
+
+# Articles
+
+### Getting Started
+
+Introduction and basic usage of moneca
+
+- [Introduction to moneca: Mobility Network Clustering
+  Analysis](https://gmontaletti.github.io/MONECA/dev/articles/moneca-introduction.md):
+
+### Log-Linear Models
+
+Statistical models for mobility table analysis
+
+- [Log-Linear Models for Mobility
+  Tables](https://gmontaletti.github.io/MONECA/dev/articles/loglinear-models.md):
+- [Log-Linear Models for Professional Mobility: An Application to
+  Italian Occupational
+  Data](https://gmontaletti.github.io/MONECA/dev/articles/loglinear-profession-mobility.md):
+
+### Density Reduction (Italian)
+
+Guida alla riduzione della densità delle matrici
+
+- [Riduzione della Densità per Matrici di Mobilità di Grandi
+  Dimensioni](https://gmontaletti.github.io/MONECA/dev/articles/reduce_density_guida_it.md):
+
+### moneca_fast2() (Italian)
+
+Funzionamento di moneca_fast2() e applicazione alla mobilità tra
+professioni in Lombardia
+
+- [moneca_fast2(): funzionamento e applicazione alla mobilità tra
+  professioni in
+  Lombardia](https://gmontaletti.github.io/MONECA/dev/articles/moneca_fast2_guida_it.md):
