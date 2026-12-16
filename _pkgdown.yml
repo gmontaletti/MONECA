@@ -123,6 +123,10 @@ articles:
     desc: "Guida alla riduzione della densità delle matrici"
     contents:
       - reduce_density_guida_it
+  - title: "moneca_fast2() (Italian)"
+    desc: "Funzionamento di moneca_fast2() e applicazione alla mobilità tra professioni in Lombardia"
+    contents:
+      - moneca_fast2_guida_it
 
 news:
   releases:
