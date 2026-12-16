@@ -435,3 +435,71 @@ validate_density_reduced <- function(reduced) {
 
   invisible(TRUE)
 }
+
+# 8. moneca_fast2() Parity Helpers -----
+
+#' Evaluate an expression discarding printed output and messages
+#'
+#' moneca() draws a text progress bar at every level; this keeps the test log
+#' readable without changing the value returned.
+#'
+#' @param expr Expression to evaluate
+#' @return The value of the expression
+quiet_moneca <- function(expr) {
+  value <- NULL
+  invisible(utils::capture.output(value <- suppressMessages(expr)))
+  value
+}
+
+#' Append the totals row/column to a core mobility matrix
+#'
+#' @param core Square matrix of counts without totals
+#' @param cat_names Category names (default: row names, or c1..cn)
+#' @return The matrix with a "Total" row and column
+add_test_margins <- function(core, cat_names = rownames(core)) {
+  if (is.null(cat_names)) {
+    cat_names <- paste0("c", seq_len(nrow(core)))
+  }
+  mx <- rbind(cbind(core, rowSums(core)), c(colSums(core), sum(core)))
+  dimnames(mx) <- list(c(cat_names, "Total"), c(cat_names, "Total"))
+  mx
+}
+
+#' Strict comparison of two moneca objects
+#'
+#' Discrete output (segment.list) is compared with expect_identical();
+#' continuous output (mat.list) with expect_equal() and a tight tolerance, so
+#' that the test does not depend on the BLAS of the build machine. Dimnames
+#' are part of the comparison.
+#'
+#' @param result The moneca object under test
+#' @param reference The reference moneca object
+#' @param info Optional label for the failure messages
+#' @return TRUE invisibly
+expect_moneca_identical <- function(result, reference, info = NULL) {
+  expect_identical(
+    result$segment.list,
+    reference$segment.list,
+    info = paste(info, "- segment.list")
+  )
+  expect_identical(
+    length(result$mat.list),
+    length(reference$mat.list),
+    info = paste(info, "- length of mat.list")
+  )
+  n_common <- min(length(result$mat.list), length(reference$mat.list))
+  for (k in seq_len(n_common)) {
+    expect_equal(
+      result$mat.list[[k]],
+      reference$mat.list[[k]],
+      tolerance = 1e-10,
+      info = paste(info, sprintf("- mat.list[[%d]]", k))
+    )
+  }
+  expect_equal(
+    result$small.cell.reduction,
+    reference$small.cell.reduction,
+    info = paste(info, "- small.cell.reduction")
+  )
+  invisible(TRUE)
+}

@@ -20,6 +20,7 @@ reference:
     contents:
       - moneca
       - moneca_fast
+      - moneca_fast2
       - weight.matrix
 
   - title: "Segment Metadata"
