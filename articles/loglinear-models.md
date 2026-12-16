@@ -24,6 +24,7 @@ them, and how to inspect residuals for further insight.
 ## Setup: generate data and run MONECA
 
 ``` r
+
 library(moneca)
 
 # Generate an 8-class mobility table
@@ -120,6 +121,7 @@ they end up. All cell frequencies are predicted from the row and column
 marginal totals alone.
 
 ``` r
+
 m_ind <- fit_mobility_model(mx, type = "independence")
 print(m_ind)
 #> Log-Linear Model for Mobility Table
@@ -147,6 +149,7 @@ Off-diagonal flows are still assumed to follow the marginal
 distributions.
 
 ``` r
+
 m_qi <- fit_mobility_model(mx, type = "quasi_independence")
 print(m_qi)
 #> Log-Linear Model for Mobility Table
@@ -175,6 +178,7 @@ marginal sizes. It adds a parameter for each unordered pair of
 categories.
 
 ``` r
+
 m_qs <- fit_mobility_model(mx, type = "quasi_symmetry")
 print(m_qs)
 #> Log-Linear Model for Mobility Table
@@ -207,6 +211,7 @@ overall strength of ordinal association. It treats categories as ordered
 exchange members more often than distant ones?
 
 ``` r
+
 m_ua <- fit_mobility_model(mx, type = "uniform_association")
 print(m_ua)
 #> Log-Linear Model for Mobility Table
@@ -235,6 +240,7 @@ quasi-independence) plus a segment-pair factor that distinguishes
 within-segment from between-segment flows.
 
 ``` r
+
 m_top <- fit_mobility_model(seg, type = "moneca_topology", level = 2)
 print(m_top)
 #> Log-Linear Model for Mobility Table
@@ -291,6 +297,7 @@ call. When passed a moneca object via `mx`, it automatically fits all
 five model types:
 
 ``` r
+
 comp <- compare_mobility_models(mx = seg, level = 2)
 print(comp)
 #> Log-Linear Model Comparison
@@ -352,6 +359,7 @@ model uses IPF rather than GLM, so it remains fast even when GLM-based
 fitting becomes numerically expensive.
 
 ``` r
+
 mx_large <- generate_mobility_data(
   n_classes = 30,
   n_total = 50000,
@@ -399,6 +407,7 @@ to transitions that occur more often than the model predicts —
 unexpected mobility channels that may warrant further investigation.
 
 ``` r
+
 # Extract residuals from the MONECA topology model
 resid_mx <- m_top$residuals
 
@@ -453,13 +462,13 @@ The typical workflow for log-linear analysis of a mobility table is:
 
 The five model types test different hypotheses:
 
-| Model               | What it tests                                  | Typical use                    |
-|:--------------------|:-----------------------------------------------|:-------------------------------|
-| Independence        | No association between origin and destination  | Baseline                       |
-| Quasi-independence  | Immobility only; off-diagonal flows are random | Standard mobility baseline     |
-| Quasi-symmetry      | Flows are balanced in both directions          | Test for directional asymmetry |
-| Uniform association | Single ordinal gradient drives mobility        | Test for hierarchical ordering |
-| MONECA topology     | Segment structure explains mobility barriers   | Validate MONECA segmentation   |
+| Model | What it tests | Typical use |
+|:---|:---|:---|
+| Independence | No association between origin and destination | Baseline |
+| Quasi-independence | Immobility only; off-diagonal flows are random | Standard mobility baseline |
+| Quasi-symmetry | Flows are balanced in both directions | Test for directional asymmetry |
+| Uniform association | Single ordinal gradient drives mobility | Test for hierarchical ordering |
+| MONECA topology | Segment structure explains mobility barriers | Validate MONECA segmentation |
 
 When the MONECA topology model outperforms quasi-independence, it
 confirms that the algorithmic segmentation identifies real structural

@@ -1,5 +1,274 @@
 # Changelog
 
+## moneca 1.8.0
+
+Label-mobility diagnostics and corrections for separating
+semantic-attribution noise from real professional mobility.
+
+### New Features
+
+- New
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  returns the same segmentation as
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  without enumerating the cliques of the network. It is intended for
+  dense mobility tables, where clique enumeration dominates the run
+  time. The output (`segment.list` and `mat.list`) matches
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  on the tested inputs: synthetic grids, and a 127-category real
+  mobility table compared with `moneca(use_maximal_cliques = TRUE)`. The
+  computation uses base R only.
+  - Defaults follow
+    [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md):
+    `has_margins = TRUE` and `reduce_density = FALSE`.
+    [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+    uses `"auto"` for both, so for a table without a totals row and
+    column pass `has_margins = "auto"`.
+  - Not supported: sparse matrices, `max.clique.size`, `use.sparse`,
+    `min.density`, `isolates` and `progress`.
+  - `auto_tune = TRUE` is accepted, but this path is not accelerated.
+    With `tune_method = "performance"` the selected value depends on run
+    times, so results are not reproducible even from the same seed.
+  - The returned object has no `segment_metadata` component, as for
+    [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md);
+    [`moneca_segments()`](https://gmontaletti.github.io/MONECA/reference/moneca_segments.md)
+    computes it on request.
+  - Timings on a 127-category real mobility table, three levels, median
+    of `bench::mark()` runs on macOS (Apple silicon):
+    [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+    about 1.7 s, `moneca_fast(use_maximal_cliques = TRUE)` about 0.4 s,
+    [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+    about 3 ms, and `moneca_fast2(reduce_density = "auto")` about 6 ms.
+    [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+    with `use_maximal_cliques = TRUE` takes about 30 s on the same
+    table.
+- [`generate_mobility_data()`](https://gmontaletti.github.io/MONECA/reference/generate_mobility_data.md)
+  gains an `emission_noise` argument for injecting controlled
+  label-mobility noise: each true class is expanded into multiple
+  observed codes that share a parent hierarchy and exhibit bidirectional
+  cross-emission. When `emission_noise = NULL` (the default), behaviour
+  is unchanged.
+- New
+  [`detect_label_twins()`](https://gmontaletti.github.io/MONECA/reference/detect_label_twins.md)
+  scores every observed code pair by a TwinScore that combines
+  bidirectional relative-risk reciprocity, low directional asymmetry,
+  and an optional hierarchy bonus when both codes share a parent in an
+  external code hierarchy.
+- New
+  [`merge_label_twins()`](https://gmontaletti.github.io/MONECA/reference/merge_label_twins.md)
+  collapses pairs flagged as twins into super-codes via union-find
+  closure (so chained pairs `A-B`, `B-C` produce a single super-code),
+  preserving the grand total of the mobility matrix. The result is a
+  smaller square matrix with margins ready for
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  or
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md).
+- [`merge_label_twins()`](https://gmontaletti.github.io/MONECA/reference/merge_label_twins.md)
+  gains a `max_group_size` parameter (default `Inf`, no behaviour
+  change) that bounds the size of any super-code. When finite, merges
+  are applied greedily in decreasing `twin_score` order and edges that
+  would push a component beyond the cap are recorded in a new
+  `dropped_pairs` attribute. Motivated by Italian COB validation: at low
+  twin_score cutoffs the transitive closure chained marginal
+  reciprocities into super-codes spanning multiple 2-digit categories;
+  the cap restores tractable merging.
+
+### Notes
+
+- Scalable clustering backends (hierarchical DC-SBM via `moneca_sbm()`,
+  plus future bipartite / flow / NMF / DuckDB directions) now live in
+  the sister package
+  [`monecascale`](https://github.com/gmontaletti/monecascale). The work
+  was briefly developed inside `moneca` on branch `new_directions`
+  (v1.8.0.9000 dev line) before being extracted to keep `moneca`’s
+  `Suggests` surface light and the clique-based core focused. See
+  `reference/moneca/SCALING_ROADMAP.md` for the full roadmap.
+
+### Bug Fixes
+
+- `vignettes/moneca-introduction.Rmd`: updated a stale
+  [`plot_moneca_dendrogram()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_dendrogram.md)
+  call that used pre-v1.4 parameter names (`color_segments`,
+  `show_labels = TRUE`, `label_size`). The arguments partial-matched on
+  the post-v1.4 signature, breaking the pkgdown CI with “argument 5
+  matches multiple formal arguments”. Now uses
+  `color_by = "top_segment"`, `show_labels = "leaves"`, and
+  `label_size_leaf`.
+
+## moneca 1.7.2
+
+### Bug Fixes
+
+- [`plot_moneca_dendrogram()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_dendrogram.md):
+  v1.7.1’s label-space fix over-corrected, expanding the data y-scale so
+  far downward that the tree collapsed into a thin band at the top with
+  vast empty space below the labels. The scale is no longer expanded;
+  space is reserved via `plot.margin` (sized in millimetres from the
+  longest label and `sin(leaf_angle)`) together with
+  `coord_cartesian(clip = "off")`, which lets `geom_text` render outside
+  the panel into that margin. The tree now occupies the full panel and
+  labels sit in the reserved margin below.
+
+## moneca 1.7.1
+
+### Bug Fixes
+
+- [`plot_moneca_dendrogram()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_dendrogram.md):
+  leaf labels placed below the leaf row could clip at the panel
+  boundary, especially at `leaf_angle = 90` and for long node names. The
+  y-scale now expands downward by an amount proportional to
+  `max(nchar(leaf_names)) * label_size_leaf * abs(sin(leaf_angle))`, and
+  `coord_cartesian(clip = "off")` is applied with a matching
+  `plot.margin` so labels render fully into the expanded margin. Affects
+  both `vertical = TRUE` (bottom margin) and `vertical = FALSE` (right
+  margin under `coord_flip`).
+
+## moneca 1.7.0
+
+### Breaking Changes (opt-out available)
+
+- [`plot_moneca_dendrogram()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_dendrogram.md)
+  has been redesigned for readability. The default rendering now uses
+  classic L-shaped dendrogram elbows (no more smooth curves) so that the
+  level at which two nodes merge is visible as an explicit horizontal
+  bar. The new default `height_method = "level"` puts y on an integer
+  “Level k” scale so you can read joins directly from the axis. Segment
+  colours now propagate down each subtree from its top-level ancestor
+  (previously intermediate edges were all black). Internal-node segment
+  labels, computed from `meta$levels[[k]]$map$label`, are now actually
+  rendered when `show_labels = "both"` or `"internal"`.
+- The previous curved renderer is still reachable via `style = "curved"`
+  and emits a [`.Deprecated()`](https://rdrr.io/r/base/Deprecated.html)
+  message. Plan to remove it in v2.0.0.
+
+### New Features
+
+- [`plot_moneca_dendrogram()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_dendrogram.md)
+  gains: `top_level` (highest level to render), `style`
+  (`"elbow"`/`"curved"`), `color_by`
+  (`"top_segment"`/`"level"`/`"none"`), `show_labels`
+  (`"leaves"`/`"both"`/`"internal"`/`"none"`), `highlight` (leaf name or
+  index to draw a bold path to the root), `level_guides`,
+  `level_axis_labels`, `leaf_angle`, `leaf_label_position`
+  (`"below"`/`"on_axis"`), `label_size_leaf`, `label_size_internal`,
+  `highlight_width`. Leaf angle auto-rotates for wide hierarchies (90°
+  when n \> 20, 45° when n \> 10).
+
+## moneca 1.6.0
+
+### New Features
+
+- [`plot_moneca_hierarchical()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_hierarchical.md)
+  gains a `label_levels` parameter for fine-grained control over which
+  segment-hierarchy levels receive labels. `NULL` (default) preserves
+  the prior behaviour (top tier + sub tier, plus leaf when
+  `show_node_labels = TRUE`). `"all"` labels every level from 1 to
+  `top_level`; `"none"` suppresses every label. An explicit integer
+  vector like `c(top_level, top_level - 2L)` lets you label intermediate
+  tiers and skip others. Sizes for intermediate levels interpolate
+  linearly between `label_size_sub` and `label_size_leaf`.
+
+## moneca 1.5.1
+
+### Bug Fixes
+
+- [`plot_moneca_hierarchical()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_hierarchical.md):
+  fixed an off-by-one in the recursion that caused the outermost regions
+  to be drawn at level `top_level - 1` instead of the requested
+  `top_level`. With `top_level = k` the outermost partition now
+  corresponds exactly to `meta$levels[[k]]$groups`. The recursion is now
+  seeded at a virtual root one level above `top_level`; the synthetic
+  root region is filtered out before rendering and before the public
+  `attr(p, "moneca_regions")` is attached. A regression test asserts the
+  outer-region count equals the segment count at the requested level for
+  every `top_level` in `2:n_levels`.
+
+## moneca 1.5.0
+
+### New Features
+
+- [`plot_moneca_hierarchical()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_hierarchical.md)
+  — new top-down recursive renderer for nested MONECA segments. Solves
+  the hull-overlap problem of
+  [`plot_moneca_ggraph()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_ggraph.md)
+  at levels \> 1 by partitioning the canvas into non-overlapping
+  circular regions at the chosen anchor level (default: the most
+  aggregated level) and recursively packing sub-segments inside their
+  parent region. Each region carries two labels — the current level
+  (large, bold) and the preceding level (smaller) — making the hierarchy
+  readable at a glance. Supports `circle_pack` (via the optional
+  `packcircles` package), `fr_pack`, and `stress_pack` meta-layouts.
+  Returns a single `ggplot` object. See
+  [`?plot_moneca_hierarchical`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_hierarchical.md).
+
+## moneca 1.4.0
+
+### Bug Fixes
+
+- Fixed memory blow-up in `moneca_fast(use.sparse = TRUE)`: the sparse
+  path now preserves `dgCMatrix` sparsity end-to-end via new internal
+  helpers (weight matrix, segment aggregation, edge extraction, and
+  `pmin` symmetrization). Memory now scales with the number of non-zero
+  mobility cells rather than `n^2`.
+- Fixed sparse-vs-dense parity regression in
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+  at segmentation level 2+ on inputs with `n >= 300`. The dense path
+  produces `NaN` at positions where core = 0 and expected count = 0
+  (0/0), which propagates through `rr + t(rr)` and drops the edge; the
+  sparse path previously treated the missing reciprocal as a silent zero
+  and kept those edges, diverging from
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md).
+  `weight_matrix_sparse()` now detects reciprocal-NaN positions and
+  drops them to match the dense contract. Inf values (x/0 with x \> 0,
+  arising from inconsistent margins) are now preserved on the sparse
+  path instead of being dropped, again matching the dense path.
+
+### New Features
+
+- Sparse mobility matrices (`dgCMatrix`) are now auto-detected and
+  routed through the sparse path without setting `use.sparse = TRUE`.
+- [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+  `use_maximal_cliques` argument accepts `"auto"`: uses
+  [`igraph::edge_density`](https://r.igraph.org/reference/edge_density.html)
+  of the post-cut-off weight graph to choose between all-cliques and
+  maximal-cliques per level. On the 127x127 Lombardy real fixture
+  (density \> 0.12), auto routes to maximal and produces a ~12x
+  wall-time speedup; on sparse synthetic fixtures it stays on the
+  all-cliques path and preserves bit-exact parity with
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md).
+  Default remains `FALSE`.
+- `moneca_fast(use.sparse = TRUE)` on a dense base matrix with \> 50%
+  non-zero density now emits an informational message and falls back to
+  the dense path (no wall-time benefit from sparse storage on dense
+  data, ~20% memory overhead). Passing an explicit `sparseMatrix` still
+  forces the sparse path.
+- [`segment.membership.dataframe()`](https://gmontaletti.github.io/MONECA/reference/segment.membership.dataframe.md)
+  gains a `label_strategy` parameter (`"strength"` default, preserving
+  backward compatibility; `"mass"` new). Mass-based labels pick the
+  segment member with the largest mobility volume (row + column margins
+  of `mat.list[[1]]`) and are independent of `cut.off` and
+  `small.cell.reduction`.
+
+### Performance
+
+- Vectorised the node-to-clique precomputation in
+  `find.segments.fast()`. Replaces a nested R-level scatter-write loop
+  (≈35% of non-GC self-time on the real 127x127 fixture per profiling
+  sec. 10.3) with an `unlist`/`rep.int`/`split` idiom. No change to
+  output. Measured ~23% wall-time reduction on
+  `symmetric_method = "min"` and ~36% on `use_maximal_cliques = TRUE`.
+
+### Internal
+
+- Removed unused internal `weight_matrix_optimized()` helper.
+- [`segment.membership.dataframe()`](https://gmontaletti.github.io/MONECA/reference/segment.membership.dataframe.md)
+  now precomputes the representative-score vector once per call instead
+  of recomputing
+  [`weight.matrix()`](https://gmontaletti.github.io/MONECA/reference/weight.matrix.md)
+  for every multi-member entity. This also removes a latent bug where an
+  error inside the former `tryCatch` fallback silently left the
+  representative index undefined or stale.
+
 ## moneca 1.3.0
 
 ### New Features
@@ -444,6 +713,7 @@ functionality is additive.
 #### **For New Users**
 
 ``` r
+
 # Recommended workflow with auto-tuning
 library(moneca)
 data <- generate_mobility_data(n_classes = 6, seed = 123)

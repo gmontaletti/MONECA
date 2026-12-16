@@ -161,8 +161,12 @@ the main clustering algorithm
 # Generate test data and run MONECA
 mx <- generate_mobility_data(n_classes = 5, seed = 42)
 seg <- moneca_fast(mx, segment.levels = 3)
-#>   |                                                                              |======================================================================| 100%
-#>   |                                                                              |======================================================================| 100%
+#> 
+  |                                                                            
+  |======================================================================| 100%
+#> 
+  |                                                                            
+  |======================================================================| 100%
 
 # Fit different models
 m_ind <- fit_mobility_model(mx, type = "independence")

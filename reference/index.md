@@ -8,6 +8,8 @@ Main functions for MONECA clustering analysis
   : MONECA - Mobility Network Clustering Analysis
 - [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
   : MONECA Fast - Memory-Optimized Mobility Network Clustering Analysis
+- [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  : Clique-Free moneca - Fast Mobility Network Clustering Analysis
 - [`weight.matrix()`](https://gmontaletti.github.io/MONECA/reference/weight.matrix.md)
   : Calculate Relative Risk Weight Matrix
 
@@ -63,6 +65,16 @@ Diagnostics for directional asymmetry within segments
 - [`flag_asymmetric_segments()`](https://gmontaletti.github.io/MONECA/reference/flag_asymmetric_segments.md)
   : Flag Segments Exceeding an Asymmetry Threshold
 
+## Label Mobility
+
+Detect and merge label-equivalent code pairs (semantic-attribution
+mobility)
+
+- [`detect_label_twins()`](https://gmontaletti.github.io/MONECA/reference/detect_label_twins.md)
+  : Detect Candidate Label-Twin Code Pairs
+- [`merge_label_twins()`](https://gmontaletti.github.io/MONECA/reference/merge_label_twins.md)
+  : Collapse Label-Twin Pairs into Super-Codes
+
 ## Auto-Tuning
 
 Automatic parameter optimization
@@ -77,12 +89,14 @@ Plotting functions using ggraph
 
 - [`plot_moneca_ggraph()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_ggraph.md)
   : Modern Network Visualization for MONECA Results
+- [`plot_moneca_hierarchical()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_hierarchical.md)
+  : Hierarchical Circular Layout for MONECA Segments
 - [`plot_ego_ggraph()`](https://gmontaletti.github.io/MONECA/reference/plot_ego_ggraph.md)
   : Ego Network Visualization with ggraph
 - [`plot_stair_ggraph()`](https://gmontaletti.github.io/MONECA/reference/plot_stair_ggraph.md)
   : Multi-Level Segmentation Visualization (Stair Plot)
 - [`plot_moneca_dendrogram()`](https://gmontaletti.github.io/MONECA/reference/plot_moneca_dendrogram.md)
-  : Plot MONECA Results as Dendrogram
+  : Plot MONECA Results as a Dendrogram
 - [`plot_segment_quality()`](https://gmontaletti.github.io/MONECA/reference/plot_segment_quality.md)
   : Visualize Segment Quality Metrics
 

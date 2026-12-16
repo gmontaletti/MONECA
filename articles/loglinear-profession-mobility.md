@@ -45,6 +45,7 @@ than half of all individuals stay in their current profession — is a
 central feature of the data that any adequate model must account for.
 
 ``` r
+
 # 1. Load and prepare data -----
 library(moneca)
 
@@ -71,6 +72,7 @@ function is used with NMF-based density reduction (default parameters),
 which is appropriate for a matrix of this size given its density level.
 
 ``` r
+
 # 2. Run MONECA with NMF density reduction -----
 seg <- moneca_fast(
   mx,
@@ -113,39 +115,48 @@ mobility table.
 statistically independent. All off-diagonal flows are predicted solely
 from the marginal distributions:
 
-$$\log F_{ij} = \mu + \alpha_{i} + \beta_{j}$$
+``` math
+\log F_{ij} = \mu + \alpha_i + \beta_j
+```
 
 **Quasi-independence model.** Origin and destination are independent
 conditional on being off-diagonal. A separate parameter is added for
 each diagonal cell, allowing the model to account for immobility without
 constraining the off-diagonal structure:
 
-$$\log F_{ij} = \mu + \alpha_{i} + \beta_{j} + \delta_{i} \cdot \mathbf{1}(i = j)$$
+``` math
+\log F_{ij} = \mu + \alpha_i + \beta_j + \delta_i \cdot \mathbf{1}(i = j)
+```
 
-where $\delta_{i}$ captures the immobility effect for profession $i$.
+where $`\delta_i`$ captures the immobility effect for profession $`i`$.
 
-**Uniform association model.** A single parameter $\phi$ measures the
+**Uniform association model.** A single parameter $`\phi`$ measures the
 overall strength of association, treating professions as ordered on an
 integer scale:
 
-$$\log F_{ij} = \mu + \alpha_{i} + \beta_{j} + \phi \cdot u_{i} \cdot v_{j}$$
+``` math
+\log F_{ij} = \mu + \alpha_i + \beta_j + \phi \cdot u_i \cdot v_j
+```
 
-where $u_{i} = i$ and $v_{j} = j$ are integer scores.
+where $`u_i = i`$ and $`v_j = j`$ are integer scores.
 
 **MONECA topology models.** The segment assignments from MONECA define a
 block structure. Within-segment and between-segment flows receive
 separate parameters:
 
-$$\log F_{ij} = \mu + \alpha_{i} + \beta_{j} + \delta_{i} \cdot \mathbf{1}(i = j) + \gamma_{S{(i)},S{(j)}}$$
+``` math
+\log F_{ij} = \mu + \alpha_i + \beta_j + \delta_i \cdot \mathbf{1}(i = j) + \gamma_{S(i), S(j)}
+```
 
-where $S(i)$ is the segment assignment of profession $i$ and
-$\gamma_{S{(i)},S{(j)}}$ captures the interaction between segment pairs.
+where $`S(i)`$ is the segment assignment of profession $`i`$ and
+$`\gamma_{S(i), S(j)}`$ captures the interaction between segment pairs.
 Two versions are fitted: one using Level 2 assignments (32 segments) and
 one using Level 3 assignments (19 segments).
 
 ### Code
 
 ``` r
+
 # 3. Fit log-linear models -----
 m_ind  <- fit_mobility_model(mx, type = "independence")
 m_qi   <- fit_mobility_model(mx, type = "quasi_independence")
@@ -162,17 +173,18 @@ dimensions.
 ### Model Comparison
 
 The following table summarizes the fit statistics for all five models.
-$G^{2}$ is the likelihood-ratio deviance (lower indicates better fit).
+$`G^2`$ is the likelihood-ratio deviance (lower indicates better fit).
 The dissimilarity index (DI) measures the proportion of cases that would
 need to be reclassified to achieve a perfect fit.
 
 ``` r
+
 # 4. Compare models -----
 comp <- compare_mobility_models(m_ind, m_qi, m_ua, m_top2, m_top3)
 print(comp)
 ```
 
-| Model               | $G^{2}$ (deviance) |     df |       AIC |       BIC |    DI |
+| Model               | $`G^2`$ (deviance) |     df |       AIC |       BIC |    DI |
 |:--------------------|-------------------:|-------:|----------:|----------:|------:|
 | Independence        |          4,929,394 | 15,625 | 4,973,191 | 4,975,116 | 0.600 |
 | Quasi-independence  |            959,392 | 15,499 | 1,003,441 | 1,006,333 | 0.190 |
@@ -182,13 +194,13 @@ print(comp)
 
 **Note on quasi-symmetry.** A quasi-symmetry model was not fitted. With
 126 categories, it would require approximately 8,000 symmetric pair
-parameters ($126 \times 125/2 = 7,875$), which exceeds the numerical
-stability limits of the GLM solver for a matrix of this size.
+parameters ($`126 \times 125 / 2 = 7{,}875`$), which exceeds the
+numerical stability limits of the GLM solver for a matrix of this size.
 
 ### Likelihood-Ratio Tests
 
 Nested models are compared using the likelihood-ratio test
-($\Delta G^{2}$). Each test evaluates whether the additional parameters
+($`\Delta G^2`$). Each test evaluates whether the additional parameters
 in the more complex model provide a statistically significant
 improvement in fit.
 
@@ -198,17 +210,18 @@ for known nesting relationships. The `$lr_tests` component of the
 comparison object contains the results:
 
 ``` r
+
 # 5. Likelihood-ratio tests -----
 # Extracted from the comparison object
 comp$lr_tests
 ```
 
-| Simpler model      | Complex model       | $\Delta G^{2}$ | $\Delta$df | p-value    |
-|:-------------------|:--------------------|---------------:|-----------:|:-----------|
-| Independence       | Quasi-independence  |      3,970,002 |        126 | \< 2.2e-16 |
-| Independence       | Uniform association |        989,952 |          1 | \< 2.2e-16 |
-| Quasi-independence | MONECA topology L2  |        802,015 |        528 | \< 2.2e-16 |
-| Quasi-independence | MONECA topology L3  |        686,455 |        190 | \< 2.2e-16 |
+| Simpler model | Complex model | $`\Delta G^2`$ | $`\Delta`$df | p-value |
+|:---|:---|---:|---:|:---|
+| Independence | Quasi-independence | 3,970,002 | 126 | \< 2.2e-16 |
+| Independence | Uniform association | 989,952 | 1 | \< 2.2e-16 |
+| Quasi-independence | MONECA topology L2 | 802,015 | 528 | \< 2.2e-16 |
+| Quasi-independence | MONECA topology L3 | 686,455 | 190 | \< 2.2e-16 |
 
 All comparisons are statistically significant at conventional levels.
 
@@ -239,7 +252,7 @@ against which other models are compared.
 
 The transition from independence to quasi-independence provides the
 single largest improvement in fit across all model comparisons. Adding
-126 diagonal parameters reduces $G^{2}$ by 3,970,002, and the
+126 diagonal parameters reduces $`G^2`$ by 3,970,002, and the
 dissimilarity index drops from 0.60 to 0.19. The fact that half the
 population stays in the same profession is the dominant feature of the
 table, and the diagonal parameters capture this effect directly.
@@ -254,7 +267,7 @@ focuses on this off-diagonal structure.
 
 The uniform association model adds a single parameter measuring the
 overall strength of linear-by-linear association, treating professions
-as ordered on an integer scale. This model reduces $G^{2}$ by
+as ordered on an integer scale. This model reduces $`G^2`$ by
 approximately 990,000 from independence, but its dissimilarity index
 remains at 0.576 — only marginally better than independence.
 
@@ -273,8 +286,8 @@ The central finding of this analysis concerns the MONECA topology
 models. Starting from quasi-independence (DI = 0.190), the MONECA Level
 2 topology model reduces the dissimilarity index to 0.062 by adding 528
 parameters representing segment-pair interactions. The improvement in
-$G^{2}$ is 802,015, which is statistically overwhelming
-($p < 2.2 \times 10^{- 16}$).
+$`G^2`$ is 802,015, which is statistically overwhelming
+($`p < 2.2 \times 10^{-16}`$).
 
 The practical significance of DI = 0.062 is that only 6.2% of
 transitions are misclassified by the model. The 32 segments identified
@@ -302,9 +315,9 @@ additional segment distinctions between Level 3 and Level 2 correspond
 to genuine differences in mobility patterns.
 
 The likelihood-ratio test comparing quasi-independence to Level 3
-topology ($\Delta G^{2} = 686,455$, $\Delta\text{df} = 190$) is also
-highly significant. Both topology models represent large improvements
-over the baseline, but Level 2 provides the better fit.
+topology ($`\Delta G^2 = 686{,}455`$, $`\Delta \text{df} = 190`$) is
+also highly significant. Both topology models represent large
+improvements over the baseline, but Level 2 provides the better fit.
 
 ### Largest Model Residuals Reveal Cross-Segment Flows
 
@@ -315,13 +328,14 @@ exceed model predictions. These are transitions that occur across
 segment boundaries — “bridge flows” that the cluster structure does not
 predict:
 
-- Agricultural machine operators and specialized farmers ($r = 65.9$)
-- Cultural service technicians and artistic specialists ($r = 54.7$ and
-  $47.0$ in both directions)
-- Travel assistants and qualified commercial workers ($r = 53.5$ and
-  $51.4$ in both directions)
+- Agricultural machine operators and specialized farmers ($`r = 65.9`$)
+- Cultural service technicians and artistic specialists ($`r = 54.7`$
+  and $`47.0`$ in both directions)
+- Travel assistants and qualified commercial workers ($`r = 53.5`$ and
+  $`51.4`$ in both directions)
 
 ``` r
+
 # 6. Examine largest residuals -----
 # The residuals matrix is stored in the moneca_loglinear object
 resid_mx <- m_top2$residuals
@@ -384,5 +398,6 @@ measured by standard log-linear model criteria.
 ## Session Information
 
 ``` r
+
 sessionInfo()
 ```

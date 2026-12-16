@@ -15,7 +15,9 @@ chiari e il rumore nei dati non oscura le strutture sottostanti.
 La **densità** di una matrice è la proporzione di celle con valori
 diversi da zero rispetto al totale delle celle:
 
-$$\text{Densità} = \frac{\text{Numero di celle non-zero}}{n \times n}$$
+``` math
+\text{Densità} = \frac{\text{Numero di celle non-zero}}{n \times n}
+```
 
 Ad esempio, una matrice 80×80 ha 6.400 celle. Se 4.000 celle contengono
 valori positivi, la densità è 62.5% (e la sparsità è 37.5%).
@@ -30,11 +32,11 @@ due passaggi:
     chiama
     [`weight.matrix()`](https://gmontaletti.github.io/MONECA/reference/weight.matrix.md)
     per calcolare il rischio relativo (RR) di ogni cella:
-    $RR = \frac{osservato}{atteso}$
+    $`RR = \frac{osservato}{atteso}`$
 
 2.  **Filtraggio con cut.off**: per default,
     [`weight.matrix()`](https://gmontaletti.github.io/MONECA/reference/weight.matrix.md)
-    usa `cut.off = 1`, mantenendo solo le celle con $RR \geq 1$
+    usa `cut.off = 1`, mantenendo solo le celle con $`RR \geq 1`$
     (mobilità pari o superiore alle aspettative). Le altre celle vengono
     escluse dalla rete.
 
@@ -151,44 +153,48 @@ ridurre la densità della rete. L’uso di
 ### 2.1 Decomposizione ai Valori Singolari (SVD)
 
 La Singular Value Decomposition (SVD) è una tecnica di fattorizzazione
-matriciale che decompone una matrice $M$ (dimensioni $n \times n$) nel
-prodotto di tre matrici:
+matriciale che decompone una matrice $`M`$ (dimensioni $`n \times n`$)
+nel prodotto di tre matrici:
 
-$$M = U\Sigma V^{T}$$
+``` math
+M = U \Sigma V^T
+```
 
 dove:
 
-- $U$: matrice ortogonale $n \times n$ (vettori singolari sinistri)
-- $\Sigma$: matrice diagonale $n \times n$ con valori singolari
-  $\sigma_{1} \geq \sigma_{2} \geq \ldots \geq \sigma_{n} \geq 0$
-- $V^{T}$: matrice ortogonale $n \times n$ trasposta (vettori singolari
-  destri)
+- $`U`$: matrice ortogonale $`n \times n`$ (vettori singolari sinistri)
+- $`\Sigma`$: matrice diagonale $`n \times n`$ con valori singolari
+  $`\sigma_1 \geq \sigma_2 \geq \ldots \geq \sigma_n \geq 0`$
+- $`V^T`$: matrice ortogonale $`n \times n`$ trasposta (vettori
+  singolari destri)
 
 #### 2.1.1 Interpretazione geometrica
 
-I valori singolari $\sigma_{i}$ rappresentano l’importanza delle diverse
+I valori singolari $`\sigma_i`$ rappresentano l’importanza delle diverse
 componenti nella struttura della matrice. I primi valori singolari
 catturano la maggior parte della variabilità, mentre gli ultimi
 corrispondono principalmente a rumore.
 
 #### 2.1.2 Riduzione dimensionale tramite SVD troncata
 
-La SVD troncata a $k$ componenti ($k < n$) ricostruisce la matrice
-mantenendo solo le prime $k$ componenti:
+La SVD troncata a $`k`$ componenti ($`k < n`$) ricostruisce la matrice
+mantenendo solo le prime $`k`$ componenti:
 
-$$M_{k} = U_{k}\Sigma_{k}V_{k}^{T}$$
+``` math
+M_k = U_k \Sigma_k V_k^T
+```
 
-dove $U_{k}$, $\Sigma_{k}$, e $V_{k}$ contengono solo le prime $k$
+dove $`U_k`$, $`\Sigma_k`$, e $`V_k`$ contengono solo le prime $`k`$
 colonne/righe.
 
 **Proprietà della SVD troncata:**
 
-- Fornisce la migliore approssimazione a basso rango di $M$ in termini
+- Fornisce la migliore approssimazione a basso rango di $`M`$ in termini
   di norma di Frobenius
-- La varianza spiegata dalla componente $i$ è proporzionale a
-  $\sigma_{i}^{2}$
-- La varianza cumulativa spiegata dalle prime $k$ componenti è:
-  $\frac{\sum_{i = 1}^{k}\sigma_{i}^{2}}{\sum_{i = 1}^{n}\sigma_{i}^{2}}$
+- La varianza spiegata dalla componente $`i`$ è proporzionale a
+  $`\sigma_i^2`$
+- La varianza cumulativa spiegata dalle prime $`k`$ componenti è:
+  $`\frac{\sum_{i=1}^{k} \sigma_i^2}{\sum_{i=1}^{n} \sigma_i^2}`$
 
 #### 2.1.3 Come la SVD riduce la densità
 
@@ -196,7 +202,7 @@ Nella funzione
 [`reduce_density()`](https://gmontaletti.github.io/MONECA/reference/reduce_density.md),
 la SVD utilizza un approccio di **filtraggio** simile a NMF:
 
-1.  **Ricostruzione a basso rango**: usando solo $k$ componenti, si
+1.  **Ricostruzione a basso rango**: usando solo $`k`$ componenti, si
     ottiene una matrice ricostruita che rappresenta i pattern dominanti
 2.  **Clipping dei negativi**: eventuali valori negativi prodotti dalla
     ricostruzione vengono impostati a zero per il calcolo della soglia
@@ -232,22 +238,25 @@ mantengono i loro valori originali intatti.
 ### 2.2 Fattorizzazione a Matrici Non-Negative (NMF)
 
 La Non-negative Matrix Factorization (NMF) decompone una matrice
-non-negativa $M$ nel prodotto di due matrici non-negative:
+non-negativa $`M`$ nel prodotto di due matrici non-negative:
 
-$$M \approx WH$$
+``` math
+M \approx W H
+```
 
 dove:
 
-- $W$: matrice $n \times k$ (matrice delle basi)
-- $H$: matrice $k \times n$ (matrice dei coefficienti)
-- Tutte le entrate di $W$ e $H$ sono $\geq 0$
+- $`W`$: matrice $`n \times k`$ (matrice delle basi)
+- $`H`$: matrice $`k \times n`$ (matrice dei coefficienti)
+- Tutte le entrate di $`W`$ e $`H`$ sono $`\geq 0`$
 
 #### 2.2.1 Interpretazione per dati di mobilità
 
 La NMF ha un’interpretazione naturale per matrici di mobilità:
 
-- $W$: rappresenta $k$ pattern di mobilità latenti (profili di origine)
-- $H$: rappresenta i pesi di questi pattern per ciascuna destinazione
+- $`W`$: rappresenta $`k`$ pattern di mobilità latenti (profili di
+  origine)
+- $`H`$: rappresenta i pesi di questi pattern per ciascuna destinazione
 - Il vincolo di non-negatività preserva l’interpretabilità dei conteggi
 
 #### 2.2.2 NMF come filtro nella funzione reduce_density()
@@ -258,8 +267,9 @@ ricostruzione a basso rango, nella funzione
 la NMF viene utilizzata come **filtro** per identificare celle
 significative:
 
-1.  **Calcolo della ricostruzione**: La decomposizione $WH$ produce una
-    matrice ricostruita che rappresenta i pattern dominanti di mobilità
+1.  **Calcolo della ricostruzione**: La decomposizione $`WH`$ produce
+    una matrice ricostruita che rappresenta i pattern dominanti di
+    mobilità
 2.  **Identificazione delle celle significative**: I valori di
     ricostruzione indicano quanto una cella contribuisce ai pattern
     latenti identificati dalla NMF
@@ -280,8 +290,8 @@ celle considerate rumore vengono semplicemente azzerate.
 La NMF riduce la densità attraverso un approccio di **filtraggio
 selettivo**:
 
-1.  **Analisi dei pattern latenti**: la decomposizione $WH$ identifica
-    $k$ pattern dominanti di mobilità
+1.  **Analisi dei pattern latenti**: la decomposizione $`WH`$ identifica
+    $`k`$ pattern dominanti di mobilità
 2.  **Valutazione delle celle**: ogni cella riceve un “punteggio di
     ricostruzione” che indica quanto contribuisce ai pattern
     identificati
@@ -300,7 +310,8 @@ calcolo delle cliques.
 #### 2.2.4 Algoritmo di ottimizzazione
 
 La NMF non ha una soluzione analitica chiusa. L’algoritmo standard
-minimizza la distanza tra $M$ e $WH$ attraverso aggiornamenti iterativi.
+minimizza la distanza tra $`M`$ e $`WH`$ attraverso aggiornamenti
+iterativi.
 
 La funzione
 [`reduce_density()`](https://gmontaletti.github.io/MONECA/reference/reduce_density.md)
@@ -342,10 +353,12 @@ Utilizza i conteggi grezzi. Adatta quando:
 
 Standardizza per gli effetti marginali calcolando i residui di Pearson:
 
-$$r_{ij} = \frac{O_{ij} - E_{ij}}{\sqrt{E_{ij}}}$$
+``` math
+r_{ij} = \frac{O_{ij} - E_{ij}}{\sqrt{E_{ij}}}
+```
 
-dove $O_{ij}$ sono i conteggi osservati e
-$E_{ij} = \frac{\left( totale\_ riga_{i} \right)\left( totale\_ colonna_{j} \right)}{totale\_ complessivo}$
+dove $`O_{ij}`$ sono i conteggi osservati e
+$`E_{ij} = \frac{(totale\_riga_i)(totale\_colonna_j)}{totale\_complessivo}`$
 sono i conteggi attesi sotto indipendenza.
 
 **Utilizzo:** enfatizza deviazioni dal modello di indipendenza, utile
@@ -355,14 +368,16 @@ quando le distribuzioni marginali sono eterogenee.
 
 Calcola la mutua informazione puntuale positiva:
 
-$$PPMI_{ij} = \max\left( 0,\log_{2}\frac{P(i,j)}{P(i)P(j)} \right)$$
+``` math
+PPMI_{ij} = \max\left(0, \log_2\frac{P(i,j)}{P(i)P(j)}\right)
+```
 
 dove:
 
-- $P(i,j) = \frac{conteggio_{ij}}{totale}$ (probabilità congiunta)
-- $P(i) = \frac{totale\_ riga_{i}}{totale}$ (probabilità marginale
+- $`P(i,j) = \frac{conteggio_{ij}}{totale}`$ (probabilità congiunta)
+- $`P(i) = \frac{totale\_riga_i}{totale}`$ (probabilità marginale
   origine)
-- $P(j) = \frac{totale\_ colonna_{j}}{totale}$ (probabilità marginale
+- $`P(j) = \frac{totale\_colonna_j}{totale}`$ (probabilità marginale
   destinazione)
 
 **Interpretazione:** valori positivi indicano mobilità superiore a
@@ -378,6 +393,7 @@ strutturali piuttosto che su frequenze assolute.
 ### 3.1 Sintassi e parametri
 
 ``` r
+
 reduce_density(
   mx,
   method = c("svd", "nmf"),
@@ -511,12 +527,14 @@ La funzione esegue i seguenti passaggi:
 ### 4.1 Preparazione dei dati di esempio
 
 ``` r
+
 # Carica il pacchetto
 library(moneca)
 library(ggplot2)
 ```
 
 ``` r
+
 # Genera una matrice di mobilità di grandi dimensioni (80 classi)
 set.seed(123)
 large_data <- generate_mobility_data(
@@ -546,6 +564,7 @@ Prima di applicare la riduzione, è utile visualizzare la varianza
 spiegata per componente per capire quante componenti sono necessarie.
 
 ``` r
+
 # Crea lo scree plot
 p_scree <- plot_scree(
   large_data,
@@ -578,6 +597,7 @@ marginale di aggiungere componenti diventa trascurabile.
 ### 4.3 Esempio 1: Riduzione base con SVD e selezione automatica di k
 
 ``` r
+
 # Riduzione base con parametri di default
 reduced_basic <- reduce_density(
   large_data,
@@ -635,6 +655,7 @@ connessioni di mobilità che superano le aspettative casuali,
 indipendentemente dalla frequenza assoluta.
 
 ``` r
+
 # Riduzione con PPMI
 reduced_ppmi <- reduce_density(
   large_data,
@@ -669,6 +690,7 @@ print(reduced_ppmi)
 **Confronto con la riduzione base:**
 
 ``` r
+
 # Confronta le dimensioni ridotte
 cat("Riduzione base (none):\n")
 #> Riduzione base (none):
@@ -702,6 +724,7 @@ valori con una ricostruzione, la NMF identifica le celle significative e
 preserva i valori originali.
 
 ``` r
+
 # Riduzione con NMF - selezione automatica del quantile
 reduced_nmf <- reduce_density(
   large_data,
@@ -746,6 +769,7 @@ L’output verbose mostra informazioni sul processo di filtraggio:
 **Specifica manuale del quantile:**
 
 ``` r
+
 # Riduzione con quantile specificato manualmente
 reduced_nmf_75 <- reduce_density(
   large_data,
@@ -776,6 +800,7 @@ L’applicazione di una soglia può rimuovere ulteriormente valori bassi
 che potrebbero rappresentare rumore.
 
 ``` r
+
 # Riduzione con soglia automatica
 reduced_sparse <- reduce_density(
   large_data,
@@ -833,6 +858,7 @@ cat("  Con soglia:", round(sparsity_sparse * 100, 1), "%\n")
 ### 4.7 Esempio 5: Riduzione con soglia personalizzata
 
 ``` r
+
 # Soglia basata su deviazioni standard
 reduced_sd <- reduce_density(
   large_data,
@@ -866,6 +892,7 @@ cat("Soglia percentile:", attr(reduced_percentile, "threshold_applied"), "\n")
 ### 5.1 Pipeline completa: da riduzione ad analisi
 
 ``` r
+
 # 1. Riduzione della densità
 reduced <- reduce_density(
   large_data,
@@ -978,6 +1005,7 @@ print(seg)
 ### 5.2 Confronto: con e senza riduzione
 
 ``` r
+
 # Analisi senza riduzione (potrebbe essere computazionalmente onerosa)
 # NOTA: con 80 classi, questo può richiedere molto tempo
 # seg_original <- moneca(large_data, segment.levels = 3)
@@ -1479,6 +1507,7 @@ print(quality_reduced)
 ### 5.3 Visualizzazione della rete ridotta
 
 ``` r
+
 # Visualizza la rete al primo livello di segmentazione
 plot_moneca_ggraph(
   seg_reduced,
@@ -1496,10 +1525,11 @@ plot_moneca_ggraph(
 ### 5.4 Visualizzazione dendrogramma
 
 ``` r
+
 # Dendrogramma gerarchico
 plot_moneca_dendrogram(
   seg_reduced,
-  label_size = 2.5,
+  label_size_leaf = 2.5,
   title = "Struttura Gerarchica dei Segmenti"
 )
 ```
@@ -1699,6 +1729,7 @@ necessario dopo ispezione dei risultati.
 ### 6.6 Workflow esplorativo consigliato
 
 ``` r
+
 # 1. Visualizza lo scree plot per capire la struttura della varianza
 plot_scree(large_data, max_components = 40, variance_target = 0.75)
 
@@ -1750,6 +1781,7 @@ installato.
 **Soluzione:**
 
 ``` r
+
 install.packages("RcppML")
 ```
 
@@ -1763,6 +1795,7 @@ ottengono risultati leggermente diversi.
 **Soluzione:** specificare sempre l’argomento `seed`:
 
 ``` r
+
 reduced <- reduce_density(large_data, method = "nmf", k = 20, seed = 42)
 ```
 
@@ -1778,6 +1811,7 @@ ottimale per i dati specifici.
 **Soluzioni:**
 
 ``` r
+
 # Se troppo poche celle mantenute, aumenta filter_quantile
 reduced <- reduce_density(large_data, method = "nmf", k = 20,
                           filter_quantile = 0.85,  # Mantieni più celle
@@ -1806,6 +1840,7 @@ cat("Filter quantile:", attr(reduced, "filter_quantile"), "\n")
 **Soluzioni:**
 
 ``` r
+
 # Aumenta il target di varianza
 reduced <- reduce_density(large_data, variance_target = 0.85)
 
@@ -1824,6 +1859,7 @@ con molto rumore residuo.
 **Soluzioni:**
 
 ``` r
+
 # Riduci il target di varianza
 reduced <- reduce_density(large_data, variance_target = 0.65)
 
@@ -1850,6 +1886,7 @@ inconsistenti o poco interpretabili.
 **Soluzioni:**
 
 ``` r
+
 # Prova riduzione più conservativa
 reduced <- reduce_density(large_data, variance_target = 0.85)
 
@@ -1865,6 +1902,7 @@ reduced <- reduce_density(large_data, normalization = "pearson")
 #### 7.2.1 Confronta distribuzioni marginali
 
 ``` r
+
 # Confronta totali di riga prima e dopo
 original_row_totals <- large_data[1:80, 81]
 reduced_row_totals <- reduced[1:80, 81]
@@ -1882,6 +1920,7 @@ abline(0, 1, col = "red")
 #### 7.2.2 Confronta struttura di correlazione
 
 ``` r
+
 # Calcola matrici di correlazione
 cor_original <- cor(large_data[1:80, 1:80])
 cor_reduced <- cor(reduced[1:80, 1:80])
@@ -1893,6 +1932,7 @@ cor(as.vector(cor_original), as.vector(cor_reduced))  # Dovrebbe essere alto
 #### 7.2.3 Confronta risultati MONECA
 
 ``` r
+
 # Analizza sia originale che ridotta
 seg_original <- moneca(large_data, segment.levels = 3)
 seg_reduced <- moneca(reduced, segment.levels = 3)
@@ -2108,7 +2148,9 @@ connesso a tutti gli altri.
 
 Un nodo diventa **isolato** quando:
 
-$$\forall{\mspace{6mu}\text{clique}\mspace{6mu}}C{\mspace{6mu}\text{nel grafo}}:v \notin C{\mspace{6mu}\text{oppure}\mspace{6mu}}|C| = 1$$
+``` math
+\forall \text{ clique } C \text{ nel grafo}: v \notin C \text{ oppure } |C| = 1
+```
 
 In altre parole, la categoria non fa parte di nessuna clique di
 dimensione maggiore di 1.
@@ -2119,6 +2161,7 @@ Durante la discesa gerarchica, l’algoritmo rimuove i segmenti di
 dimensione 1:
 
 ``` r
+
 # Dal codice interno di moneca_fast
 level.down.fast <- function(level.current, level.below) {
   # Remove isolates
@@ -2133,6 +2176,7 @@ Con il parametro `isolates = TRUE` in
 è possibile ottenere informazioni dettagliate sugli isolati:
 
 ``` r
+
 seg <- moneca_fast(mobility_matrix,
                    segment.levels = 3,
                    isolates = TRUE)
@@ -2154,6 +2198,7 @@ La categoria ha mobilità distribuita uniformemente verso molte
 destinazioni, senza preferenze marcate.
 
 ``` r
+
 # Esempio: categoria con mobilità dispersa
 cat("Esempio di pattern DISPERSO:\n")
 #> Esempio di pattern DISPERSO:
@@ -2182,6 +2227,7 @@ La categoria ha forte mobilità verso una destinazione, ma questa non
 ricambia.
 
 ``` r
+
 cat("Esempio di pattern ATIPICO:\n")
 #> Esempio di pattern ATIPICO:
 cat("
@@ -2211,6 +2257,7 @@ La categoria ha altissima immobilità (diagonale grande), con poche
 transizioni esterne che si disperdono.
 
 ``` r
+
 cat("Esempio di pattern PERIFERICO:\n")
 #> Esempio di pattern PERIFERICO:
 cat("
@@ -2240,6 +2287,7 @@ La diagonale (immobilità) **non crea direttamente archi** nel grafo -
 viene sempre impostata a NA nella matrice dei pesi:
 
 ``` r
+
 # Dal codice di weight.matrix()
 if (is.null(diagonal)) {
   diag(mx.1i) <- NA
@@ -2249,7 +2297,9 @@ if (is.null(diagonal)) {
 Tuttavia, la diagonale influisce **indirettamente** sui rischi relativi
 attraverso i marginali:
 
-$$\text{Atteso}(i,j) = \frac{\text{marginale\_riga}_{i} \times \text{marginale\_colonna}_{j}}{\text{totale}^{2}} \times \text{mobilità\_totale}$$
+``` math
+\text{Atteso}(i,j) = \frac{\text{marginale\_riga}_i \times \text{marginale\_colonna}_j}{\text{totale}^2} \times \text{mobilità\_totale}
+```
 
 Con alta immobilità:
 
@@ -2261,6 +2311,7 @@ Con alta immobilità:
 ### 11.4 Esempio pratico con dati simulati
 
 ``` r
+
 library(moneca)
 
 # Creare matrice con struttura nota
@@ -2299,6 +2350,7 @@ for(i in 1:4) {
 ```
 
 ``` r
+
 # Calcolare la matrice dei rischi relativi
 wm <- weight.matrix(mob, cut.off = 1, symmetric = TRUE)
 cat("\nMatrice dei rischi relativi (RR >= 1):\n")
@@ -2321,6 +2373,7 @@ cat("- Z non ha archi con nessuno (tutti NA) → ISOLATO\n")
 ```
 
 ``` r
+
 # Eseguire MONECA con tracciamento isolati
 seg <- moneca_fast(mob, segment.levels = 2, progress = FALSE, isolates = TRUE)
 
@@ -2394,6 +2447,7 @@ considerate rumore:
 ### 12.3 Esempio comparativo
 
 ``` r
+
 set.seed(42)
 
 # Creare matrice con 3 gruppi + rumore
@@ -2455,6 +2509,7 @@ cat("  Gruppo C: C1, C2, C3, C4\n")
 ```
 
 ``` r
+
 # Analisi SENZA riduzione
 wm_original <- weight.matrix(full_matrix, cut.off = 1, symmetric = TRUE)
 n_edges_original <- sum(!is.na(wm_original)) / 2
@@ -2483,6 +2538,7 @@ cat(sprintf("Riduzione: %.1f%%\n", 100 * (1 - n_edges_reduced / n_edges_original
 ```
 
 ``` r
+
 # Funzione per valutare purezza dei segmenti
 evaluate_purity <- function(seg, names_vec) {
   level2 <- seg$segment.list[[2]]
@@ -2559,6 +2615,7 @@ La riduzione di densità è particolarmente utile quando:
 #### 12.4.2 Parametri consigliati
 
 ``` r
+
 # Configurazione conservativa (preserva più struttura)
 reduced <- reduce_density(mx,
                           method = "svd",
@@ -2592,6 +2649,7 @@ Confrontare sempre:
 ## Appendice A: Codice Completo per Analisi Esempio
 
 ``` r
+
 # Carica librerie
 library(moneca)
 library(ggplot2)
@@ -2645,7 +2703,7 @@ plot_moneca_ggraph(
 # 7. Visualizza dendrogramma
 plot_moneca_dendrogram(
   seg,
-  label_size = 2.5,
+  label_size_leaf = 2.5,
   title = "Struttura Gerarchica"
 )
 

@@ -52,6 +52,7 @@ MONECA identifies these clusters by:
 ## Installation and Setup
 
 ``` r
+
 # Install from GitHub
 devtools::install_github("gmontaletti/moneca")
 
@@ -71,6 +72,7 @@ demonstrations and testing.
 ### Creating Basic Synthetic Data
 
 ``` r
+
 # Generate a large 30-class mobility table for better statistical analysis
 basic_data <- generate_mobility_data(
   n_classes = 30,
@@ -136,6 +138,7 @@ same class)
 ### Creating Different Mobility Scenarios
 
 ``` r
+
 # Create example datasets with different mobility patterns
 # Using generate_mobility_data() with different parameters
 
@@ -239,6 +242,7 @@ print(fluid_rates)
 ### Basic Analysis
 
 ``` r
+
 # Run MONECA on the basic dataset
 seg <- moneca(basic_data, segment.levels = 3)
 #>   |                                                                              |                                                                      |   0%  |                                                                              |=                                                                     |   2%  |                                                                              |==                                                                    |   3%  |                                                                              |====                                                                  |   5%  |                                                                              |=====                                                                 |   7%  |                                                                              |======                                                                |   9%  |                                                                              |=======                                                               |  10%  |                                                                              |========                                                              |  12%  |                                                                              |==========                                                            |  14%  |                                                                              |===========                                                           |  16%  |                                                                              |============                                                          |  17%  |                                                                              |=============                                                         |  19%  |                                                                              |==============                                                        |  21%  |                                                                              |================                                                      |  22%  |                                                                              |=================                                                     |  24%
@@ -330,6 +334,7 @@ each level - `mat.list`: Aggregated mobility matrices for each level
 ### Understanding the Results
 
 ``` r
+
 # View segment membership
 membership <- segment.membership(seg)
 cat("Segment membership summary:\n")
@@ -418,6 +423,7 @@ for maximum accessibility and clarity:
     analytical depth
 
 ``` r
+
 # Example of accessibility-focused plotting
 plot_moneca_ggraph(
   seg,
@@ -442,6 +448,7 @@ plot_moneca_ggraph(
 ### Basic Network Plot with Colorblind-Friendly Design
 
 ``` r
+
 # Create a basic network plot with improved accessibility
 # Using viridis color palette (colorblind-friendly) and optimized layout
 # Note: Node colors represent segment membership, sizes show total mobility
@@ -478,6 +485,7 @@ print(p1)
 ### Advanced Network Visualization with Clear Segment Boundaries
 
 ``` r
+
 # Create an advanced plot emphasizing segment structure for 30-node network
 # Note: For larger networks, reduce label clutter and focus on structure
 p2 <- plot_moneca_ggraph(
@@ -515,6 +523,7 @@ print(p2)
 
 ``` r
 
+
 # Also create a subset visualization focusing on the largest segments
 cat("\nLargest segments at Level 2:\n")
 #> 
@@ -532,6 +541,7 @@ Ego networks reveal mobility patterns from a single focal position,
 showing both incoming and outgoing flows:
 
 ``` r
+
 # Create ego network for class 15 (middle of the range) with enhanced accessibility
 # Note: Red nodes show focal position and same-segment connections; Flow width indicates volume
 p3 <- plot_ego_ggraph(
@@ -554,6 +564,7 @@ print(p3)
 
 ``` r
 
+
 # Show ego network statistics
 cat("\nEgo network statistics for Class 15:\n")
 #> 
@@ -568,6 +579,7 @@ cat("Connected classes:", paste(ego_connections, collapse = ", "), "\n")
 ### Multi-Level Segmentation: Hierarchical Structure Visualization
 
 ``` r
+
 # Create stair plots showing progressive segmentation for 30-class system
 # Using consistent positioning to track segment evolution across levels
 stair_plots <- plot_stair_ggraph(
@@ -590,12 +602,14 @@ print(stair_plots$`Level 2`)
 ![](figures/stair_plot-1.png)
 
 ``` r
+
 print(stair_plots$`Level 3`)
 ```
 
 ![](figures/stair_plot-2.png)
 
 ``` r
+
 
 # Provide numerical summary of segmentation progression
 cat("\nSegmentation progression summary:\n")
@@ -615,6 +629,7 @@ for(level in 2:3) {
 ### Comparing Different Mobility Regimes
 
 ``` r
+
 # Analyze the rigid class system (30x30)
 rigid_seg <- moneca(examples_30x30$rigid, segment.levels = 3)
 #>   |                                                                              |                                                                      |   0%  |                                                                              |=                                                                     |   2%  |                                                                              |==                                                                    |   4%  |                                                                              |====                                                                  |   5%  |                                                                              |=====                                                                 |   7%  |                                                                              |======                                                                |   9%  |                                                                              |========                                                              |  11%  |                                                                              |=========                                                             |  12%  |                                                                              |==========                                                            |  14%  |                                                                              |===========                                                           |  16%  |                                                                              |============                                                          |  18%  |                                                                              |==============                                                        |  20%  |                                                                              |===============                                                       |  21%  |                                                                              |================                                                      |  23%
@@ -727,6 +742,7 @@ print(comparison_df)
 ### Comparing Mobility Regimes: Accessibility-Focused Visualizations
 
 ``` r
+
 # Compare rigid vs fluid systems for 30-class networks
 # Using colorblind-safe palettes and clear differentiation
 
@@ -781,6 +797,7 @@ print(p_rigid)
 ![](figures/compare_plots-3.png)
 
 ``` r
+
 print(p_fluid)
 #> $level_2
 ```
@@ -798,6 +815,7 @@ print(p_fluid)
 ![](figures/compare_plots-6.png)
 
 ``` r
+
 
 # Add network density comparison
 cat("\nNetwork characteristics comparison:\n")
@@ -824,14 +842,15 @@ cat("Fluid system edge density:", round(fluid_edges / max_edges * 100, 1), "%\n"
 #### Dendrogram Visualization for Hierarchical Structure
 
 ``` r
+
 # Create a dendrogram showing the hierarchical clustering structure
 # This provides a clear view of how categories are progressively aggregated
 dendro_plot <- plot_moneca_dendrogram(
   seg,
   height_method = "uniform",          # Equal spacing between levels
-  color_segments = TRUE,              # Color branches by final segments
-  show_labels = TRUE,                 # Show category names
-  label_size = 3.5,
+  color_by = "top_segment",           # Color branches by final segments
+  show_labels = "leaves",             # Show category names at leaves
+  label_size_leaf = 3.5,
   branch_width = 1.2,
   title = "MONECA Hierarchical Structure",
   subtitle = "Shows progressive aggregation from individual categories to segments",
@@ -847,6 +866,7 @@ print(dendro_plot)
 #### Quality Assessment Visualization
 
 ``` r
+
 # Comprehensive segment quality analysis
 quality_overview <- plot_segment_quality(
   seg,
@@ -863,6 +883,7 @@ quality_overview <- plot_segment_quality(
 
 ``` r
 
+
 print(quality_overview)
 #> TableGrob (3 x 2) "arrange": 5 grobs
 #>   z     cells    name                grob
@@ -870,7 +891,7 @@ print(quality_overview)
 #> 2 2 (2-2,2-2) arrange      gtable[layout]
 #> 3 3 (3-3,1-1) arrange      gtable[layout]
 #> 4 4 (3-3,2-2) arrange      gtable[layout]
-#> 5 5 (1-1,1-2) arrange text[GRID.text.851]
+#> 5 5 (1-1,1-2) arrange text[GRID.text.857]
 
 # Cohesion vs Size Analysis
 cohesion_plot <- plot_segment_quality(
@@ -901,6 +922,7 @@ descriptions.
 The `segment_naming` parameter accepts several types of input:
 
 ``` r
+
 # Generate example data with meaningful class names
 occupational_data <- generate_mobility_data(
   n_classes = 8,
@@ -952,6 +974,7 @@ print(auto_plot)
 
 ``` r
 
+
 # Example 2: Concatenation strategy - joins names with separator
 concat_plot <- plot_moneca_ggraph(
   occ_seg,
@@ -984,6 +1007,7 @@ The most powerful feature is the ability to provide custom labels using
 a data.frame:
 
 ``` r
+
 # Create custom segment labels that provide analytical insight
 custom_labels <- data.frame(
   name = c("Executive", "Professional", "Manager", "Technical", 
@@ -1046,6 +1070,7 @@ print(custom_plot)
 
 ``` r
 
+
 # Show how this works across different plot types
 # Ego network with custom naming
 ego_custom <- plot_ego_ggraph(
@@ -1070,6 +1095,7 @@ You can provide custom names for only some categories, with others using
 default strategies:
 
 ``` r
+
 # Partial custom naming - focus on key categories
 key_positions <- data.frame(
   name = c("Executive", "Professional", "Manual Worker"),
@@ -1106,6 +1132,7 @@ print(partial_plot)
 
 ``` r
 
+
 cat("\\nPartial custom naming allows focus on analytically important categories\\n")
 #> \nPartial custom naming allows focus on analytically important categories\n
 cat("while maintaining readability for other positions.\\n")
@@ -1117,6 +1144,7 @@ cat("while maintaining readability for other positions.\\n")
 Custom naming works seamlessly across hierarchical levels:
 
 ``` r
+
 # Multi-level visualization with consistent custom naming
 multilevel_plots <- plot_stair_ggraph(
   occ_seg,
@@ -1135,12 +1163,14 @@ print(multilevel_plots$`Level 2`)
 ![](figures/segment_naming_multilevel-1.png)
 
 ``` r
+
 print(multilevel_plots$`Level 3`)
 ```
 
 ![](figures/segment_naming_multilevel-2.png)
 
 ``` r
+
 
 # Show progression of segmentation with meaningful names
 cat("\\nMulti-level segmentation progression with custom names:\\n")
@@ -1166,6 +1196,7 @@ Custom segment naming is particularly valuable for:
 5.  **International Comparisons**: Apply country-specific terminology
 
 ``` r
+
 # Example applications for different research contexts
 
 # Educational mobility
@@ -1234,6 +1265,7 @@ elements:
 All plots include several accessibility enhancements:
 
 ``` r
+
 # Example showing all accessibility features
 accessible_plot <- plot_moneca_ggraph(
   seg,
@@ -1265,6 +1297,7 @@ accessible_plot <- plot_moneca_ggraph(
 ### Segment Quality Assessment
 
 ``` r
+
 # Assess the quality of segmentation for 30-class system
 level2_matrix <- seg$mat.list[[2]]
 cat("Level 2 aggregated matrix dimensions:", dim(level2_matrix), "\n")
@@ -1351,6 +1384,7 @@ cat("Improvement in clustering:", round((overall_immobility_rate - level1_rate) 
 ### Edge Analysis
 
 ``` r
+
 # Examine edge weights between classes (Level 1) for 30-class system
 edges <- segment.edges(seg, level = 1)
 cat("Edge weights matrix dimensions:", dim(edges), "\n")
@@ -1445,6 +1479,7 @@ format:
 ### Data Format Requirements
 
 ``` r
+
 # Your data should be a matrix with:
 # - Rows: origin positions
 # - Columns: destination positions  
@@ -1496,6 +1531,7 @@ cat("- Grand total: total population in the mobility table\n")
 ### Data Validation
 
 ``` r
+
 # Check if your data is properly formatted
 validate_mobility_matrix <- function(mat) {
   n <- nrow(mat) - 1
@@ -1614,6 +1650,7 @@ cat("print(validation_results)\n")
 Choose palettes based on your data type and accessibility needs:
 
 ``` r
+
 # For categorical data (segments)
 plot_moneca_ggraph(seg, color_palette = "Set2")    # Colorblind-safe qualitative
 plot_moneca_ggraph(seg, color_palette = "Dark2")   # High contrast qualitative
@@ -1632,6 +1669,7 @@ plot_moneca_ggraph(fluid_seg, color_palette = "Purples")   # Different sequentia
 Different layouts work better for different network characteristics:
 
 ``` r
+
 # Force-directed layouts
 plot_moneca_ggraph(seg, layout = "fr")      # Fruchterman-Reingold (balanced)
 plot_moneca_ggraph(seg, layout = "kk")      # Kamada-Kawai (minimize edge crossings)
@@ -1650,6 +1688,7 @@ plot_moneca_ggraph(seg, layout = consistent_layout)
 Optimize visual elements for clarity and accessibility:
 
 ``` r
+
 # High contrast for presentations
 plot_moneca_ggraph(seg,
   node_alpha = 0.9,        # Strong nodes
@@ -1684,6 +1723,7 @@ provides a fast implementation that produces identical results to the
 standard algorithm:
 
 ``` r
+
 # Standard implementation
 seg_standard <- moneca(basic_data, segment.levels = 3)
 
@@ -1723,6 +1763,7 @@ Two methods are available:
   asymmetry.
 
 ``` r
+
 # Default behavior (sum symmetrization)
 seg_sum <- moneca_fast(basic_data, segment.levels = 3)
 
@@ -1735,6 +1776,7 @@ using
 [`compute_asymmetry_scores()`](https://gmontaletti.github.io/MONECA/reference/compute_asymmetry_scores.md):
 
 ``` r
+
 scores <- compute_asymmetry_scores(seg_min)
 head(scores)
 ```
@@ -1745,6 +1787,7 @@ The package includes auto-tuning capabilities to automatically optimize
 the `small.cell.reduction` parameter:
 
 ``` r
+
 # Auto-tune using stability method (recommended)
 seg_tuned <- moneca(
   basic_data,
@@ -1796,15 +1839,16 @@ contexts.
 - Report issues on the GitHub repository
 
 ``` r
+
 # Session information for reproducibility
 sessionInfo()
-#> R version 4.5.3 (2026-03-11)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.4 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -1819,23 +1863,23 @@ sessionInfo()
 #> [1] stats     graphics  grDevices datasets  utils     methods   base     
 #> 
 #> other attached packages:
-#> [1] moneca_1.3.0
+#> [1] moneca_1.8.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] viridis_0.6.5      sass_0.4.10        generics_0.1.4     tidyr_1.3.2       
+#>  [1] viridis_0.6.5      sass_0.5.0         generics_0.1.4     tidyr_1.3.2       
 #>  [5] renv_1.1.4         digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5    
-#>  [9] grid_4.5.3         RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0    
-#> [13] toOrdinal_1.4-0.0  ggrepel_0.9.8      gridExtra_2.3      purrr_1.2.2       
-#> [17] viridisLite_0.4.3  scales_1.4.0       tweenr_2.0.3       textshaping_1.0.5 
-#> [21] jquerylib_0.1.4    cli_3.6.6          crayon_1.5.3       rlang_1.2.0       
-#> [25] graphlayouts_1.2.3 polyclip_1.10-7    tidygraph_1.3.1    withr_3.0.2       
-#> [29] cachem_1.1.0       yaml_2.3.12        tools_4.5.3        memoise_2.0.1     
-#> [33] dplyr_1.2.1        ggplot2_4.0.2      vctrs_0.7.3        R6_2.6.1          
-#> [37] lifecycle_1.0.5    fs_2.0.1           MASS_7.3-65        ragg_1.5.2        
-#> [41] ggraph_2.2.2       pkgconfig_2.0.3    desc_1.4.3         pkgdown_2.2.0     
-#> [45] pillar_1.11.1      bslib_0.10.0       gtable_0.3.6       glue_1.8.1        
-#> [49] Rcpp_1.1.1-1       ggforce_0.5.0      systemfonts_1.3.2  xfun_0.57         
-#> [53] tibble_3.3.1       tidyselect_1.2.1   knitr_1.51         farver_2.1.2      
-#> [57] htmltools_0.5.9    igraph_2.2.3       labeling_0.4.3     rmarkdown_2.31    
-#> [61] compiler_4.5.3     S7_0.2.1-1
+#>  [9] grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0    
+#> [13] toOrdinal_1.4-0.0  ggrepel_0.9.8      gridExtra_2.3.1    purrr_1.3.0       
+#> [17] viridisLite_0.4.3  scales_1.4.0       tweenr_2.0.3       textshaping_1.1.0 
+#> [21] jquerylib_0.1.4    cli_3.6.6          crayon_1.5.3       rlang_1.3.0       
+#> [25] graphlayouts_1.3.1 polyclip_1.10-7    tidygraph_1.3.1    withr_3.0.3       
+#> [29] cachem_1.1.0       yaml_2.3.12        otel_0.3.0         tools_4.6.2       
+#> [33] memoise_2.0.1      dplyr_1.2.1        ggplot2_4.0.5      vctrs_0.7.4       
+#> [37] R6_2.6.1           lifecycle_1.0.5    fs_2.1.0           MASS_7.3-66       
+#> [41] ragg_1.6.0         ggraph_2.2.2       pkgconfig_2.0.3    desc_1.4.3        
+#> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
+#> [49] glue_1.8.1         Rcpp_1.1.2         ggforce_0.6.0      systemfonts_1.3.6 
+#> [53] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   knitr_1.52        
+#> [57] farver_2.1.2       htmltools_0.5.9    igraph_2.3.4       labeling_0.4.3    
+#> [61] rmarkdown_2.32     compiler_4.6.2     S7_1.0.1
 ```

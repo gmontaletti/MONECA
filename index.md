@@ -53,9 +53,14 @@ of current documentation and vignettes
 - **Comprehensive testing suite** and documentation
 - **igraph compatibility layer** supporting versions 1.3.0+
 
+For scalable clustering backends (hierarchical DC-SBM, with bipartite /
+flow / NMF / DuckDB directions planned), see the sister package
+[`monecascale`](https://github.com/gmontaletti/monecascale).
+
 ## Installation
 
 ``` r
+
 # Install development version from GitHub
 install.packages("devtools")
 library(devtools)
@@ -69,6 +74,7 @@ install.packages(c("ggplot2", "ggraph", "igraph", "dplyr", "tidygraph",
 ## Quick Start
 
 ``` r
+
 library(moneca)
 
 # Generate synthetic mobility data
@@ -99,7 +105,7 @@ print(membership)
 
 ## Core Functions
 
-The moneca API includes 23 exported functions organized into functional
+The moneca API includes 37 exported functions organized into functional
 groups:
 
 ### Core Analysis Functions
@@ -108,6 +114,9 @@ groups:
   segmentation
 - **moneca_fast()** - Fast implementation for large datasets (identical
   results)
+- **moneca_fast2()** - Clique-free implementation of the
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  segmentation, for dense tables
 - **weight.matrix()** - Convert mobility tables to relative risk
   matrices
 
@@ -155,6 +164,7 @@ groups:
 For large datasets, use the optimized implementation:
 
 ``` r
+
 # Fast implementation (identical results to standard moneca)
 seg_fast <- moneca_fast(mobility_data, segment.levels = 3)
 
@@ -162,11 +172,31 @@ seg_fast <- moneca_fast(mobility_data, segment.levels = 3)
 plot_moneca_ggraph(seg_fast, node_color = "segment")
 ```
 
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+reproduces the
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+segmentation without enumerating the cliques of the network. Its
+defaults follow
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+(`has_margins = TRUE`, `reduce_density = FALSE`), while
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+uses `"auto"` for both. Use `has_margins = "auto"` for a table without a
+totals row and column. Sparse matrices and the options
+`max.clique.size`, `use.sparse`, `min.density`, `isolates` and
+`progress` are not supported.
+
+``` r
+
+# Clique-free implementation (same segmentation as moneca())
+seg_fast2 <- moneca_fast2(mobility_data, segment.levels = 3, has_margins = "auto")
+```
+
 ### Auto-Tuning
 
 Automatically optimize the small.cell.reduction parameter:
 
 ``` r
+
 # Use auto-tuning for parameter optimization
 seg_tuned <- moneca(mobility_data, segment.levels = 3, auto_tune = TRUE)
 
@@ -182,6 +212,7 @@ seg <- moneca(mobility_data,
 Improve visualization interpretability with custom labels:
 
 ``` r
+
 # Create custom meaningful labels
 custom_labels <- data.frame(
   name = c("Class 1", "Class 2", "Class 3"),
@@ -211,6 +242,7 @@ The package includes a comprehensive test suite and modern development
 practices:
 
 ``` r
+
 # Run tests
 devtools::test()
 
@@ -243,7 +275,7 @@ If you use moneca in your research, please cite:
 
     # Current package:
     Montaletti, G. (2026). moneca: Mobility Network Clustering Analysis.
-    R package version 1.3.0. https://github.com/gmontaletti/moneca
+    R package version 1.8.0. https://github.com/gmontaletti/moneca
 
     # Original algorithm and methodology:
     Touboel, J., & Larsen, A. G. (2017). Mapping the Social Class Structure:

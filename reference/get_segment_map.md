@@ -28,8 +28,12 @@ A data.frame with columns `segment`, `main_node`, `members`,
 ``` r
 mob <- generate_mobility_data(n_classes = 6, n_total = 500, seed = 42)
 seg <- moneca_fast(mob, segment.levels = 2)
-#>   |                                                                              |======================================================================| 100%
-#>   |                                                                              |                                                                      |   0%
+#> 
+  |                                                                            
+  |======================================================================| 100%
+#> 
+  |                                                                            
+  |                                                                      |   0%
 meta <- moneca_segments(seg)
 get_segment_map(meta, level = 2)
 #>   segment main_node                   members n_members     label

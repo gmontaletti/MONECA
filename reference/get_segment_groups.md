@@ -27,8 +27,12 @@ A list of integer vectors, one per group, containing member indices.
 ``` r
 mob <- generate_mobility_data(n_classes = 6, n_total = 500, seed = 42)
 seg <- moneca_fast(mob, segment.levels = 2)
-#>   |                                                                              |======================================================================| 100%
-#>   |                                                                              |                                                                      |   0%
+#> 
+  |                                                                            
+  |======================================================================| 100%
+#> 
+  |                                                                            
+  |                                                                      |   0%
 meta <- moneca_segments(seg)
 get_segment_groups(meta, level = 2)
 #> [[1]]

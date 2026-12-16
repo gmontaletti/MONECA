@@ -10,16 +10,20 @@ creates weighted networks from mobility tables and uses cliques to
 create discrete and nested clusters. The package analyzes social
 mobility patterns through graph-theoretic approaches.
 
-**Current Status (v1.2.0.9000)**: The package has a focused API of 23
-exported functions, organized into core analysis, data generation,
-modern visualization, analysis tools, directed analysis, and legacy
-compatibility functions. The `symmetric_method` parameter in
+**Current Status (v1.8.0)**: The package exports 37 functions, organized
+into core analysis, data generation, modern visualization, analysis
+tools, directed analysis, and legacy compatibility functions. The
+`symmetric_method` parameter in
 [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
 supports min-reciprocity clustering, and directed asymmetry diagnostics
 are available via
 [`compute_asymmetry_scores()`](https://gmontaletti.github.io/MONECA/reference/compute_asymmetry_scores.md)
 and
 [`flag_asymmetric_segments()`](https://gmontaletti.github.io/MONECA/reference/flag_asymmetric_segments.md).
+Scalable clustering backends (hierarchical DC-SBM, with bipartite / flow
+/ NMF / DuckDB directions planned) live in the sister package
+[`monecascale`](https://github.com/gmontaletti/monecascale) — see
+`reference/moneca/SCALING_ROADMAP.md` for the full roadmap.
 
 ## Package Development Commands
 
@@ -44,6 +48,7 @@ devtools::install()
 ### Testing and Documentation
 
 ``` r
+
 # Run comprehensive test suite
 devtools::test()
 
@@ -66,6 +71,7 @@ covr::package_coverage()
 ### Dependencies Installation
 
 ``` r
+
 # Install all required dependencies
 install.packages(c("ggplot2", "ggraph", "igraph", "tidygraph", "dplyr", 
                    "RColorBrewer", "scales", "toOrdinal", "grid"))
@@ -98,29 +104,38 @@ devtools::install_deps()
 - **mat.list**: Mobility matrices for each segmentation level
 - **small.cell.reduction**: Parameter controlling minimum cell sizes
 
-### Streamlined API (23 Exported Functions)
+### Exported API (37 Exported Functions)
 
-The package exports 23 functions organized into functional groups:
+The package exports 37 functions (the `export()` entries of
+`NAMESPACE`), organized into functional groups:
 
-#### Core Analysis (3)
+#### Core Analysis (4)
 
-- moneca() - Main algorithm
-- moneca_fast() - Fast implementation (supports `symmetric_method`)
-- weight.matrix() - Weight matrix conversion
+- moneca() - Main algorithm (reference implementation, defined in
+  `R/moneca_original.R`; do not modify)
+- moneca_fast() - Fast clique-based implementation (supports
+  `symmetric_method`)
+- moneca_fast2() - Clique-free implementation of the
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  segmentation (no clique enumeration, no igraph in the computation;
+  defaults as
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md))
+- weight.matrix() - Weight matrix conversion (RR = O/E)
 
 #### Data Generation (1)
 
 - generate_mobility_data() - Synthetic data generator
 
-#### Modern Visualization (5)
+#### Modern Visualization (6)
 
 - plot_moneca_ggraph() - Main network plots
+- plot_moneca_hierarchical() - Top-down non-overlapping nested plot
 - plot_ego_ggraph() - Ego network analysis
 - plot_stair_ggraph() - Multi-level visualization
 - plot_moneca_dendrogram() - Hierarchical tree plots
 - plot_segment_quality() - Quality assessment plots
 
-#### Analysis Tools (6)
+#### Analysis Tools (12)
 
 - segment.membership() - Extract membership
 - segment.membership.dataframe() - Membership as data frame
@@ -128,11 +143,30 @@ The package exports 23 functions organized into functional groups:
 - segment.edges() - Edge weights
 - segment.colors() - Color assignments
 - vertex.mobility() - Vertex-level metrics
+- moneca_segments() - Segment metadata and labels
+- get_segment_label(), get_segment_map(), get_segment_groups(),
+  get_representative(), level.matrix() - Accessors for segment metadata
+  and level matrices
 
 #### Directed Analysis (2)
 
 - compute_asymmetry_scores() - Directional asymmetry diagnostics
 - flag_asymmetric_segments() - Flag segments with high asymmetry
+
+#### Label Mobility (2)
+
+- detect_label_twins() - Score label-equivalent code pairs
+- merge_label_twins() - Merge flagged pairs into super-codes
+
+#### Log-Linear Models (2)
+
+- fit_mobility_model() - Log-linear model fit
+- compare_mobility_models() - Model comparison
+
+#### Density Reduction (2)
+
+- reduce_density() - Density reduction preprocessing
+- plot_scree() - Scree plot for density reduction
 
 #### Auto-Tuning (1)
 
@@ -239,6 +273,7 @@ the `segment_naming` parameter:
 #### Usage Examples:
 
 ``` r
+
 # String-based naming (existing)
 plot_moneca_ggraph(seg, segment_naming = "auto")
 
@@ -309,6 +344,7 @@ plot_moneca_ggraph(seg, segment_naming = custom_labels)
 ### Testing New Features
 
 ``` r
+
 # Load package for development
 devtools::load_all()
 
@@ -336,6 +372,7 @@ testthat::test_file("tests/testthat/test-moneca-core.R")
 ### Common Development Tasks
 
 ``` r
+
 # Update documentation after changes
 devtools::document()
 
@@ -352,8 +389,13 @@ devtools::build_vignettes()
 ### File Organization
 
 - **R/moneca.R**: Package-level documentation
-- **R/analytical_functions.R**: Core algorithm (moneca(),
-  find.segments(), internal functions)
+- **R/moneca_original.R**: moneca() reference implementation (active
+  definition)
+- **R/analytical_functions.R**: Core algorithm internals
+  (find.segments(), weight.matrix(), segment.matrix())
+- **R/moneca_fast2.R**: Clique-free implementation of the moneca()
+  segmentation
+  ([`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md))
 - **R/moneca_fast.R**: Fast implementation with optimized algorithms
 - **R/modern_plotting.R**: Modern ggraph visualization functions
 - **R/synthetic_data.R**: Data generation functions
@@ -416,5 +458,9 @@ devtools::build_vignettes()
   and
   [`compare_moneca_results()`](https://gmontaletti.github.io/MONECA/reference/compare_moneca_results.md)
   to internal after evaluation on real data
-- 23 exported functions across core analysis, visualization, analysis
-  tools, directed analysis, and legacy compatibility
+- 37 exported functions (see the Exported API section);
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  added in 1.8.0.
+- Sparse-matrix support in `moneca_fast(use.sparse = TRUE)` now
+  preserves sparsity end-to-end through dedicated helpers in
+  `R/sparse_helpers.R`; memory scales with `nnz(mx)`.

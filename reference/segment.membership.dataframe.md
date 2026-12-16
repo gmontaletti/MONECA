@@ -7,7 +7,11 @@ code format.
 ## Usage
 
 ``` r
-segment.membership.dataframe(moneca_results, names = TRUE)
+segment.membership.dataframe(
+  moneca_results,
+  names = TRUE,
+  label_strategy = c("strength", "mass")
+)
 ```
 
 ## Arguments
@@ -24,6 +28,22 @@ segment.membership.dataframe(moneca_results, names = TRUE)
   level (default TRUE). When TRUE, creates additional columns with
   segment labels showing the representative node name and count of other
   members.
+
+- label_strategy:
+
+  Character scalar selecting how the representative member of each
+  segment is chosen when building descriptive labels. One of:
+
+  - `"strength"` (default, backward-compatible): the member with the
+    highest row-sum of the relative-risk weight matrix computed from
+    `mat.list[[1]]` with `small.cell.reduction = 0` and the default
+    `cut.off = 1`.
+
+  - `"mass"`: the member with the largest mobility volume, computed as
+    the sum of its row and column margins in `mat.list[[1]]` (outflow +
+    inflow). Independent of `cut.off` and `small.cell.reduction`, and
+    therefore more robust when label semantics should match the raw data
+    rather than the thresholded network.
 
 ## Value
 
@@ -51,9 +71,11 @@ mx <- generate_mobility_data(n_classes = 5, immobility_strength = 0.7)
 
 # Run moneca analysis
 seg <- moneca_fast(mx, segment.levels = 3)
-#>   |                                                                              |======================================================================| 100%
+#> 
+  |                                                                            
+  |======================================================================| 100%
 
-# Generate membership dataframe
+# Generate membership dataframe (default strength-based labels)
 membership_df <- segment.membership.dataframe(seg)
 print(membership_df)
 #>      name index level_2 name_level_2 level_3 name_level_3     id_full
@@ -62,4 +84,7 @@ print(membership_df)
 #> 3 Class 3     3     001 Class 3 (+2)     001 Class 3 (+4) 001.001.003
 #> 4 Class 4     4     002 Class 4 (+1)     001 Class 3 (+4) 001.002.004
 #> 5 Class 5     5     002 Class 4 (+1)     001 Class 3 (+4) 001.002.005
+
+# Mass-based labels: representative is the largest member
+membership_df_mass <- segment.membership.dataframe(seg, label_strategy = "mass")
 ```
