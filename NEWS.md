@@ -1,10 +1,36 @@
-# moneca 1.7.2.9000 (development)
+# moneca 1.8.0
 
 Label-mobility diagnostics and corrections for separating
 semantic-attribution noise from real professional mobility.
 
 ## New Features
 
+* New `moneca_fast2()` returns the same segmentation as `moneca()`
+  without enumerating the cliques of the network. It is intended for
+  dense mobility tables, where clique enumeration dominates the run
+  time. The output (`segment.list` and `mat.list`) matches
+  `moneca()` on the tested inputs: synthetic grids, and a
+  127-category real mobility table compared with
+  `moneca(use_maximal_cliques = TRUE)`. The computation uses base R
+  only.
+  * Defaults follow `moneca()`: `has_margins = TRUE` and
+    `reduce_density = FALSE`. `moneca_fast()` uses `"auto"` for both,
+    so for a table without a totals row and column pass
+    `has_margins = "auto"`.
+  * Not supported: sparse matrices, `max.clique.size`, `use.sparse`,
+    `min.density`, `isolates` and `progress`.
+  * `auto_tune = TRUE` is accepted, but this path is not accelerated.
+    With `tune_method = "performance"` the selected value depends on
+    run times, so results are not reproducible even from the same
+    seed.
+  * The returned object has no `segment_metadata` component, as for
+    `moneca()`; `moneca_segments()` computes it on request.
+  * Timings on a 127-category real mobility table, three levels,
+    median of `bench::mark()` runs on macOS (Apple silicon):
+    `moneca_fast()` about 1.7 s, `moneca_fast(use_maximal_cliques =
+    TRUE)` about 0.4 s, `moneca_fast2()` about 3 ms, and
+    `moneca_fast2(reduce_density = "auto")` about 6 ms. `moneca()` with
+    `use_maximal_cliques = TRUE` takes about 30 s on the same table.
 * `generate_mobility_data()` gains an `emission_noise` argument for
   injecting controlled label-mobility noise: each true class is
   expanded into multiple observed codes that share a parent

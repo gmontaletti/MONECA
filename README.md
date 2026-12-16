@@ -91,11 +91,12 @@ print(membership)
 
 ## Core Functions
 
-The moneca API includes 23 exported functions organized into functional groups:
+The moneca API includes 37 exported functions organized into functional groups:
 
 ### Core Analysis Functions
 - **moneca()** - Main clustering algorithm with hierarchical segmentation
 - **moneca_fast()** - Fast implementation for large datasets (identical results)
+- **moneca_fast2()** - Clique-free implementation of the `moneca()` segmentation, for dense tables
 - **weight.matrix()** - Convert mobility tables to relative risk matrices
 
 ### Data Generation
@@ -138,6 +139,13 @@ seg_fast <- moneca_fast(mobility_data, segment.levels = 3)
 
 # Works with all visualization and analysis functions
 plot_moneca_ggraph(seg_fast, node_color = "segment")
+```
+
+`moneca_fast2()` reproduces the `moneca()` segmentation without enumerating the cliques of the network. Its defaults follow `moneca()` (`has_margins = TRUE`, `reduce_density = FALSE`), while `moneca_fast()` uses `"auto"` for both. Use `has_margins = "auto"` for a table without a totals row and column. Sparse matrices and the options `max.clique.size`, `use.sparse`, `min.density`, `isolates` and `progress` are not supported.
+
+```r
+# Clique-free implementation (same segmentation as moneca())
+seg_fast2 <- moneca_fast2(mobility_data, segment.levels = 3, has_margins = "auto")
 ```
 
 ### Auto-Tuning
@@ -211,7 +219,7 @@ If you use moneca in your research, please cite:
 ```
 # Current package:
 Montaletti, G. (2026). moneca: Mobility Network Clustering Analysis.
-R package version 1.7.2. https://github.com/gmontaletti/moneca
+R package version 1.8.0. https://github.com/gmontaletti/moneca
 
 # Original algorithm and methodology:
 Touboel, J., & Larsen, A. G. (2017). Mapping the Social Class Structure:
