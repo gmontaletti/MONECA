@@ -1,3 +1,25 @@
+# moneca 1.8.0.9000 (development)
+
+## New Features
+
+* New Italian vignette, "moneca_fast2(): funzionamento e applicazione
+  alla mobilità tra professioni in Lombardia". It describes step by step
+  how `moneca_fast2()` builds the segmentation and applies it to
+  occupational mobility in Lombardy.
+* New dataset `inst/extdata/profession_matrix_lombardia.rds`, a
+  128 x 128 integer mobility matrix. It counts transitions between
+  employment episodes of residents of Lombardy, from mandatory
+  communications (Comunicazioni Obbligatorie), 2016 to 2026. Rows and
+  columns are the 127 ISTAT occupation codes at three digits, plus a
+  `Total` row and column. Only transitions with more than 8 days
+  without employment between the two episodes are counted, and the
+  unit is the transition. Load it with:
+
+  ```r
+  mx <- readRDS(system.file("extdata", "profession_matrix_lombardia.rds",
+                            package = "moneca"))
+  ```
+
 # moneca 1.8.0
 
 Label-mobility diagnostics and corrections for separating
