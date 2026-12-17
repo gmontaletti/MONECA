@@ -42,6 +42,19 @@
                             package = "moneca"))
   ```
 
+* New dataset `inst/extdata/sector_matrix_lombardia.rds`, a 287 x 287
+  integer mobility matrix between the 286 ATECO groups (three digits),
+  plus a `Total` row and column. Same transitions as
+  `profession_matrix_lombardia.rds` (7,718,812). Labels are the group
+  names; 32 groups without a name in the source domain are labelled with
+  their code.
+* New dataset `inst/extdata/sector_profession_matrix_lombardia.rds`, a
+  sparse 7,968 x 7,968 `dgCMatrix` between the 7,967 observed pairs of
+  ATECO division (two digits) and occupation (three digits), plus a
+  `Total` row and column. Armed forces are excluded, as in the
+  occupation matrix (7,718,721 transitions). Load it with `readRDS()` and
+  analyse it with `moneca_fast2()` or `moneca_fast(use.sparse = TRUE)`.
+
 # moneca 1.8.0
 
 Label-mobility diagnostics and corrections for separating
