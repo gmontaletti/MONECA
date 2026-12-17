@@ -753,6 +753,19 @@ segment.quality <- function(
       2
     totals.level <- totals.level[-length(totals.level)]
     mat.level <- mat.level[-nrow(mat.level), -nrow(mat.level)]
+    # Sparse levels (sparse input to moneca_fast2() or moneca_fast()) use the
+    # Matrix methods, so that the first level is never densified
+    level_is_sparse <- inherits(mat.level, "sparseMatrix")
+    level_is_matrix <- is.matrix(mat.level) || level_is_sparse
+    if (level_is_sparse) {
+      level_diag <- Matrix::diag
+      level_row_sums <- Matrix::rowSums
+      level_col_sums <- Matrix::colSums
+    } else {
+      level_diag <- diag
+      level_row_sums <- rowSums
+      level_col_sums <- colSums
+    }
 
     edge.matrix <- segment.edges(
       segments,
@@ -769,9 +782,10 @@ segment.quality <- function(
       seg[seg.list.level[[i]]] <- i
     }
     # Quality (or within mobility)
-    if (is.matrix(mat.level) && nrow(mat.level) > 0) {
+    if (level_is_matrix && nrow(mat.level) > 0) {
       level.qual <- round(
-        diag(mat.level) / ((rowSums(mat.level) + colSums(mat.level)) / 2),
+        level_diag(mat.level) /
+          ((level_row_sums(mat.level) + level_col_sums(mat.level)) / 2),
         3
       )
     } else if (length(mat.level) == 1) {
@@ -787,10 +801,10 @@ segment.quality <- function(
       }
     }
     # Share of mobility
-    if (is.matrix(mat.level) && nrow(mat.level) > 0) {
+    if (level_is_matrix && nrow(mat.level) > 0) {
       level.size <- round(
-        ((rowSums(mat.level) + colSums(mat.level)) / 2) /
-          sum(colSums(mat.level)),
+        ((level_row_sums(mat.level) + level_col_sums(mat.level)) / 2) /
+          sum(level_col_sums(mat.level)),
         3
       )
     } else if (length(mat.level) == 1) {

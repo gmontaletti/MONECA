@@ -22,10 +22,13 @@ moneca_fast2(
 )
 }
 \arguments{
-\item{mx}{A mobility table (square numeric matrix). By default the last
-row/column must hold the row and column totals, as in \code{moneca()};
-see \code{has_margins}. Row names should identify the categories. Data
-frames are converted with \code{as.matrix()}.}
+\item{mx}{A mobility table: a square numeric matrix or a square sparse
+matrix (\code{sparseMatrix} of the \pkg{Matrix} package, for example a
+\code{dgCMatrix}). By default the last row/column must hold the row and
+column totals, as in \code{moneca()}; see \code{has_margins}. Row names
+should identify the categories. Data frames are converted with
+\code{as.matrix()}. Sparse input selects the sparse path described in
+Details.}
 
 \item{segment.levels}{Integer specifying the number of hierarchical
 segmentation levels to compute. Default is 3. Fewer levels are returned
@@ -109,7 +112,8 @@ An object of class \code{"moneca"} containing:
       level. Each element is a list of vectors containing the original row
       indices.}
     \item{mat.list}{A list of aggregated mobility matrices for each level.
-      The first element is \code{mx} (with totals).}
+      The first element is \code{mx} (with totals). With sparse input the
+      elements are \code{dgCMatrix} objects.}
     \item{small.cell.reduction}{The small cell reduction parameter used.}
     \item{margins_added}{Logical indicating whether totals were appended.}
     \item{density_reduction}{\code{NULL} if no density reduction was
@@ -163,11 +167,23 @@ original counts. \code{has_margins = FALSE} or \code{"auto"} changes the
 input that is analysed, not the algorithm: the result equals
 \code{moneca()} run on the matrix with totals appended.
 
+\strong{Sparse input.} When \code{mx} is a \code{sparseMatrix} the
+computation never builds a dense matrix of the size of \code{mx}: the
+relative risks are computed on the non-zero cells only, the adjacency test
+of the merge loop reads the neighbour lists of the sparse weight matrix, and
+the levels are aggregated with sparse products. Memory therefore grows with
+the number of non-zero cells, not with the square of the number of
+categories. The segments are the same as those returned for
+\code{as.matrix(mx)}, and \code{mat.list} holds the same values as
+\code{dgCMatrix} objects. The options that rely on dense computations are
+not available with sparse input and raise an error: \code{cut.off < 0},
+\code{auto_tune = TRUE} and \code{reduce_density = TRUE} or
+\code{"auto"}. Convert \code{mx} with \code{as.matrix()} to use them.
+
 \strong{Unsupported options.} The \code{moneca_fast()} arguments
 \code{max.clique.size}, \code{use.sparse}, \code{min.density},
-\code{isolates} and \code{progress} are not available, and sparse
-(\code{Matrix}) input is rejected. Use \code{moneca_fast()} when these are
-needed.
+\code{isolates} and \code{progress} are not available. Use
+\code{moneca_fast()} when these are needed.
 }
 \examples{
 # Generate synthetic mobility data
@@ -186,11 +202,17 @@ core <- mobility_data[1:8, 1:8]
 seg_min <- moneca_fast2(core, has_margins = FALSE, symmetric_method = "min")
 segment.membership(seg_min)
 
+# Sparse input: same segments, memory proportional to the non-zero cells
+if (requireNamespace("Matrix", quietly = TRUE)) {
+  mx_sparse <- Matrix::Matrix(mobility_data, sparse = TRUE)
+  seg_sparse <- moneca_fast2(mx_sparse, segment.levels = 3)
+  identical(seg_sparse$segment.list, seg$segment.list)
+}
+
 }
 \seealso{
 \code{\link{moneca}} for the reference implementation,
-  \code{\link{moneca_fast}} for the clique-based implementation with sparse
-  matrix support, \code{\link{weight.matrix}} for the relative risks,
+  \code{\link{moneca_fast}} for the clique-based implementation, \code{\link{weight.matrix}} for the relative risks,
   \code{\link{reduce_density}} for density reduction,
   \code{\link{segment.membership}} and \code{\link{plot_moneca_ggraph}} for
   working with the result.

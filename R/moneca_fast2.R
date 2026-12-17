@@ -91,6 +91,14 @@ weight_matrix_nogc <- function(
   tune_method,
   tune_verbose
 ) {
+  if (inherits(mx, "sparseMatrix")) {
+    return(.mf2_level_weights_sparse(
+      mx,
+      cut.off = cut.off,
+      small.cell.reduction = small.cell.reduction,
+      symmetric_method = symmetric_method
+    ))
+  }
   if (identical(symmetric_method, "min")) {
     if (auto_tune) {
       w <- weight.matrix(
@@ -157,8 +165,12 @@ weight_matrix_nogc <- function(
 # Merge loop. group[v] is the id of the group of node v (the rank of the edge
 # that created the group) or 0 for a free node; members[[g]] holds the nodes of
 # group g. Two groups merge when all their cross pairs are adjacent; the larger
-# group keeps its id and, on equal size, the smaller id wins.
+# group keeps its id and, on equal size, the smaller id wins. The adjacency is
+# either a dense logical matrix or, on the sparse path, a function
+# is_complete(nodes_a, nodes_b). The dense test is evaluated inline because a
+# function call per tested edge slows the dense path by about 10%.
 .mf2_merge <- function(sorted_edges, adj, n) {
+  dense_adj <- is.matrix(adj)
   n_edges <- nrow(sorted_edges)
   edge_row <- sorted_edges[, 1L]
   edge_col <- sorted_edges[, 2L]
@@ -185,7 +197,12 @@ weight_matrix_nogc <- function(
     nodes_a <- if (ga == 0) a else members[[ga]]
     nodes_b <- if (gb == 0) b else members[[gb]]
 
-    if (!all(adj[nodes_a, nodes_b])) {
+    complete <- if (dense_adj) {
+      all(adj[nodes_a, nodes_b])
+    } else {
+      adj(nodes_a, nodes_b)
+    }
+    if (!complete) {
       next
     }
 
@@ -233,12 +250,22 @@ weight_matrix_nogc <- function(
 # Segments of one level from its weight matrix
 .mf2_find_segments <- function(w, cut.off) {
   n <- nrow(w)
-  sorted_edges <- .mf2_sorted_edges(w, cut.off)
+  is_sparse <- inherits(w, "sparseMatrix")
+  sorted_edges <- if (is_sparse) {
+    .mf2_sorted_edges_sparse(w, cut.off)
+  } else {
+    .mf2_sorted_edges(w, cut.off)
+  }
   if (is.null(sorted_edges)) {
     # No edge above the cut-off: find.segments() returns a single segment
     return(list(membership = as.factor(rep(1, n)), cliques = list(1:n)))
   }
-  group <- .mf2_merge(sorted_edges, .mf2_adjacency(w), n)
+  adj <- if (is_sparse) {
+    .mf2_is_complete_sparse(.mf2_neighbors_sparse(w))
+  } else {
+    .mf2_adjacency(w)
+  }
+  group <- .mf2_merge(sorted_edges, adj, n)
   .mf2_finalize(group, w)
 }
 
@@ -247,6 +274,9 @@ weight_matrix_nogc <- function(
 # Aggregation of a mobility table by segments; same as segment.matrix() of
 # moneca(). The totals row/column forms its own group.
 .mf2_segment_matrix <- function(mx, segments) {
+  if (inherits(mx, "sparseMatrix")) {
+    return(segment_matrix_sparse(mx, segments))
+  }
   groups <- c(segments$membership, length(segments$membership) + 1)
   mx_r <- rowsum(mx, groups)
   t(rowsum(t(mx_r), groups))
@@ -292,8 +322,11 @@ weight_matrix_nogc <- function(
 # 4. Margins -----
 
 # TRUE when the last row/column hold the totals of the core matrix; same rule
-# as the detection in moneca_fast() (dense input only).
+# as the detection in moneca_fast(); sparse input has its own version.
 .mf2_detect_margins <- function(mx) {
+  if (inherits(mx, "sparseMatrix")) {
+    return(.mf2_detect_margins_sparse(mx))
+  }
   n <- nrow(mx)
   if (n < 3 || nrow(mx) != ncol(mx)) {
     return(FALSE)
@@ -312,6 +345,9 @@ weight_matrix_nogc <- function(
 
 # Appends the totals row/column to a core matrix; same as moneca_fast()
 .mf2_add_margins <- function(core) {
+  if (inherits(core, "sparseMatrix")) {
+    return(.mf2_add_margins_sparse(core))
+  }
   rs <- rowSums(core)
   cs <- colSums(core)
   gt <- sum(core)
@@ -362,10 +398,13 @@ weight_matrix_nogc <- function(
 #' \code{moneca()} and \code{\link{moneca_fast}}. The implementation is pure R
 #' and does not call igraph.
 #'
-#' @param mx A mobility table (square numeric matrix). By default the last
-#'   row/column must hold the row and column totals, as in \code{moneca()};
-#'   see \code{has_margins}. Row names should identify the categories. Data
-#'   frames are converted with \code{as.matrix()}.
+#' @param mx A mobility table: a square numeric matrix or a square sparse
+#'   matrix (\code{sparseMatrix} of the \pkg{Matrix} package, for example a
+#'   \code{dgCMatrix}). By default the last row/column must hold the row and
+#'   column totals, as in \code{moneca()}; see \code{has_margins}. Row names
+#'   should identify the categories. Data frames are converted with
+#'   \code{as.matrix()}. Sparse input selects the sparse path described in
+#'   Details.
 #' @param segment.levels Integer specifying the number of hierarchical
 #'   segmentation levels to compute. Default is 3. Fewer levels are returned
 #'   when no further segmentation is possible.
@@ -435,7 +474,8 @@ weight_matrix_nogc <- function(
 #'       level. Each element is a list of vectors containing the original row
 #'       indices.}
 #'     \item{mat.list}{A list of aggregated mobility matrices for each level.
-#'       The first element is \code{mx} (with totals).}
+#'       The first element is \code{mx} (with totals). With sparse input the
+#'       elements are \code{dgCMatrix} objects.}
 #'     \item{small.cell.reduction}{The small cell reduction parameter used.}
 #'     \item{margins_added}{Logical indicating whether totals were appended.}
 #'     \item{density_reduction}{\code{NULL} if no density reduction was
@@ -481,11 +521,23 @@ weight_matrix_nogc <- function(
 #' input that is analysed, not the algorithm: the result equals
 #' \code{moneca()} run on the matrix with totals appended.
 #'
+#' \strong{Sparse input.} When \code{mx} is a \code{sparseMatrix} the
+#' computation never builds a dense matrix of the size of \code{mx}: the
+#' relative risks are computed on the non-zero cells only, the adjacency test
+#' of the merge loop reads the neighbour lists of the sparse weight matrix, and
+#' the levels are aggregated with sparse products. Memory therefore grows with
+#' the number of non-zero cells, not with the square of the number of
+#' categories. The segments are the same as those returned for
+#' \code{as.matrix(mx)}, and \code{mat.list} holds the same values as
+#' \code{dgCMatrix} objects. The options that rely on dense computations are
+#' not available with sparse input and raise an error: \code{cut.off < 0},
+#' \code{auto_tune = TRUE} and \code{reduce_density = TRUE} or
+#' \code{"auto"}. Convert \code{mx} with \code{as.matrix()} to use them.
+#'
 #' \strong{Unsupported options.} The \code{moneca_fast()} arguments
 #' \code{max.clique.size}, \code{use.sparse}, \code{min.density},
-#' \code{isolates} and \code{progress} are not available, and sparse
-#' (\code{Matrix}) input is rejected. Use \code{moneca_fast()} when these are
-#' needed.
+#' \code{isolates} and \code{progress} are not available. Use
+#' \code{moneca_fast()} when these are needed.
 #'
 #' @examples
 #' # Generate synthetic mobility data
@@ -504,9 +556,15 @@ weight_matrix_nogc <- function(
 #' seg_min <- moneca_fast2(core, has_margins = FALSE, symmetric_method = "min")
 #' segment.membership(seg_min)
 #'
+#' # Sparse input: same segments, memory proportional to the non-zero cells
+#' if (requireNamespace("Matrix", quietly = TRUE)) {
+#'   mx_sparse <- Matrix::Matrix(mobility_data, sparse = TRUE)
+#'   seg_sparse <- moneca_fast2(mx_sparse, segment.levels = 3)
+#'   identical(seg_sparse$segment.list, seg$segment.list)
+#' }
+#'
 #' @seealso \code{\link{moneca}} for the reference implementation,
-#'   \code{\link{moneca_fast}} for the clique-based implementation with sparse
-#'   matrix support, \code{\link{weight.matrix}} for the relative risks,
+#'   \code{\link{moneca_fast}} for the clique-based implementation, \code{\link{weight.matrix}} for the relative risks,
 #'   \code{\link{reduce_density}} for density reduction,
 #'   \code{\link{segment.membership}} and \code{\link{plot_moneca_ggraph}} for
 #'   working with the result.
@@ -532,23 +590,26 @@ moneca_fast2 <- function(
   if (missing(mx) || is.null(mx)) {
     stop("mx must be a square numeric matrix", call. = FALSE)
   }
-  if (inherits(mx, "sparseMatrix")) {
-    stop(
-      "moneca_fast2() does not support sparse matrices; ",
-      "use moneca_fast() or convert with as.matrix()",
-      call. = FALSE
-    )
-  }
-  if (!is.matrix(mx)) {
-    mx <- tryCatch(
-      as.matrix(mx),
-      error = function(e) {
-        stop("mx must be convertible to a matrix: ", e$message, call. = FALSE)
-      }
-    )
-  }
-  if (!is.numeric(mx)) {
-    stop("mx must be a numeric matrix", call. = FALSE)
+  # Sparse input selects the sparse path (section 7)
+  is_sparse <- inherits(mx, "sparseMatrix")
+  if (is_sparse) {
+    mx <- .mf2_as_sparse(mx)
+  } else {
+    if (!is.matrix(mx)) {
+      mx <- tryCatch(
+        as.matrix(mx),
+        error = function(e) {
+          stop(
+            "mx must be convertible to a matrix: ",
+            e$message,
+            call. = FALSE
+          )
+        }
+      )
+    }
+    if (!is.numeric(mx)) {
+      stop("mx must be a numeric matrix", call. = FALSE)
+    }
   }
   if (nrow(mx) != ncol(mx)) {
     stop(
@@ -586,6 +647,9 @@ moneca_fast2 <- function(
   .mf2_check_flag(reduce_density, "reduce_density", "auto")
   if (!is.list(density_params)) {
     stop("density_params must be a list", call. = FALSE)
+  }
+  if (is_sparse) {
+    .mf2_check_sparse_options(cut.off, auto_tune, reduce_density)
   }
 
   # 6.2 Margins -----
@@ -715,4 +779,156 @@ moneca_fast2 <- function(
   )
   class(out) <- "moneca"
   out
+}
+
+# 7. Sparse path -----
+
+# Sparse input is coerced to a dgCMatrix without stored zeros, so that every
+# structural entry of the weight matrix is a non-zero weight.
+.mf2_as_sparse <- function(mx) {
+  if (!requireNamespace("Matrix", quietly = TRUE)) {
+    stop(
+      "sparse input to moneca_fast2() requires the 'Matrix' package",
+      call. = FALSE
+    )
+  }
+  mx <- as(mx, "CsparseMatrix")
+  mx <- as(mx, "generalMatrix")
+  mx <- as(mx, "dMatrix")
+  Matrix::drop0(mx)
+}
+
+# Options that rely on dense computations are not available on sparse input
+.mf2_check_sparse_options <- function(cut.off, auto_tune, reduce_density) {
+  if (cut.off < 0) {
+    stop(
+      "cut.off < 0 is not supported with sparse input: zero cells would ",
+      "become edges. Convert mx with as.matrix() to use it",
+      call. = FALSE
+    )
+  }
+  if (identical(auto_tune, TRUE)) {
+    stop(
+      "auto_tune = TRUE is not supported with sparse input: weight.matrix() ",
+      "works on dense matrices. Convert mx with as.matrix() to use it",
+      call. = FALSE
+    )
+  }
+  if (!identical(reduce_density, FALSE)) {
+    stop(
+      "reduce_density = TRUE or \"auto\" is not supported with sparse ",
+      "input: reduce_density() works on dense matrices. Convert mx with ",
+      "as.matrix() to use it",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}
+
+# Weight matrix of one level on sparse input: relative risks on the non-zero
+# cells only, symmetrized with "sum" or "min", values below cut.off and the
+# diagonal dropped. Absent entries play the role of the NA cells of the dense
+# weight matrix.
+.mf2_level_weights_sparse <- function(
+  mx,
+  cut.off,
+  small.cell.reduction,
+  symmetric_method
+) {
+  w <- weight_matrix_sparse(
+    mx,
+    cut.off = cut.off,
+    symmetric_method = symmetric_method,
+    small.cell.reduction = small.cell.reduction
+  )
+  if (!inherits(w, "dgCMatrix")) {
+    w <- as(as(w, "generalMatrix"), "CsparseMatrix")
+  }
+  w
+}
+
+# Sparse counterpart of .mf2_sorted_edges(): the triplets of the dgCMatrix are
+# read in column-major order (column, then row), which is the order of
+# which(arr.ind = TRUE) on the dense matrix; the stable sort on the weights
+# then gives the same edge sequence.
+.mf2_sorted_edges_sparse <- function(w, cut.off) {
+  n <- ncol(w)
+  edge_row <- w@i + 1L
+  edge_col <- rep.int(seq_len(n), diff(w@p))
+  x <- w@x
+  keep <- edge_row > edge_col & x > cut.off
+  if (!any(keep)) {
+    return(NULL)
+  }
+  edge_row <- edge_row[keep]
+  edge_col <- edge_col[keep]
+  edge_order <- order(x[keep], decreasing = TRUE)
+  cbind(row = edge_row[edge_order], col = edge_col[edge_order])
+}
+
+# Sparse counterpart of .mf2_adjacency(): neighbours of each node, read from
+# the column pointers of the symmetric weight matrix. Every structural entry
+# is an edge (weights equal to cut.off and Inf included); the diagonal is
+# excluded.
+.mf2_neighbors_sparse <- function(w) {
+  n <- ncol(w)
+  nb_row <- w@i + 1L
+  nb_col <- rep.int(seq_len(n), diff(w@p))
+  off_diag <- nb_row != nb_col
+  nb <- split(
+    nb_row[off_diag],
+    factor(nb_col[off_diag], levels = seq_len(n))
+  )
+  names(nb) <- NULL
+  nb
+}
+
+# Adjacency test of the merge loop on the neighbour list: every node of
+# nodes_a must have every node of nodes_b among its neighbours.
+.mf2_is_complete_sparse <- function(nb) {
+  function(nodes_a, nodes_b) {
+    n_b <- length(nodes_b)
+    for (a in nodes_a) {
+      nb_a <- nb[[a]]
+      if (length(nb_a) < n_b || !all(nodes_b %in% nb_a)) {
+        return(FALSE)
+      }
+    }
+    TRUE
+  }
+}
+
+# Sparse counterpart of the dense margin detection
+.mf2_detect_margins_sparse <- function(mx) {
+  n <- nrow(mx)
+  if (n < 3 || nrow(mx) != ncol(mx)) {
+    return(FALSE)
+  }
+  core <- mx[1:(n - 1), 1:(n - 1), drop = FALSE]
+  core_total <- sum(core)
+  tol <- max(core_total * 1e-6, 1)
+  last_row_matches <- all(
+    abs(as.numeric(mx[n, 1:(n - 1)]) - Matrix::colSums(core)) < tol
+  )
+  last_col_matches <- all(
+    abs(as.numeric(mx[1:(n - 1), n]) - Matrix::rowSums(core)) < tol
+  )
+  corner_matches <- abs(as.numeric(mx[n, n]) - core_total) < tol
+  last_row_matches && last_col_matches && corner_matches
+}
+
+# Sparse counterpart of .mf2_add_margins()
+.mf2_add_margins_sparse <- function(core) {
+  rs <- Matrix::rowSums(core)
+  cs <- Matrix::colSums(core)
+  gt <- sum(core)
+  cat_names <- rownames(core)
+  if (is.null(cat_names)) {
+    cat_names <- paste0("Cat", seq_len(nrow(core)))
+  }
+  full_names <- c(cat_names, "Total")
+  mx <- Matrix::rbind2(Matrix::cbind2(core, rs), c(cs, gt))
+  mx <- .mf2_as_sparse(mx)
+  dimnames(mx) <- list(full_names, full_names)
+  mx
 }

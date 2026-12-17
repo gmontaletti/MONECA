@@ -1,7 +1,15 @@
-# moneca 1.8.0.9000 (development)
+# moneca 1.9.0
 
 ## New Features
 
+* `moneca_fast2()` accepts sparse `Matrix` input (for example a
+  `dgCMatrix`). The sparse path computes the relative risks, the edges and
+  the merge test on the non-zero cells only, so memory grows with the
+  number of non-zero cells instead of the square of the number of
+  categories. It returns the same segments as the dense path. `mat.list`
+  holds `dgCMatrix` objects. `cut.off < 0`, `auto_tune = TRUE` and
+  `reduce_density = TRUE` or `"auto"` are not available with sparse input;
+  convert with `as.matrix()` to use them.
 * New Italian vignette, "moneca_fast2(): funzionamento e applicazione
   alla mobilità tra professioni in Lombardia". It describes step by step
   how `moneca_fast2()` builds the segmentation and applies it to
@@ -10,6 +18,16 @@
   dell'implementazione". It follows a call to `moneca_fast2()` through its
   internal functions and shows why the pair test is equivalent to the
   clique test of `moneca()`.
+
+## Bug Fixes
+
+* `segment.quality()` returned `NA` in `within.mobility` and
+  `share.of.mobility` when `mat.list` held sparse matrices, as with
+  `moneca_fast(use.sparse = TRUE)`. It now computes them with the
+  `Matrix` methods, without converting the levels to dense matrices.
+
+## New Data
+
 * New dataset `inst/extdata/profession_matrix_lombardia.rds`, a
   128 x 128 integer mobility matrix. It counts transitions between
   employment episodes of residents of Lombardy, from mandatory

@@ -1013,14 +1013,7 @@ test_that("moneca_fast2 rejects invalid mobility tables", {
   )
 })
 
-test_that("moneca_fast2 rejects sparse matrices", {
-  skip_if_not_installed("Matrix")
-  mx <- generate_mobility_data(n_classes = 5, seed = 1)
-  expect_error(
-    moneca_fast2(Matrix::Matrix(mx, sparse = TRUE)),
-    "does not support sparse matrices"
-  )
-})
+# Sparse input is accepted since 1.9.0: see test-24-moneca-fast2-sparse.R
 
 test_that("moneca_fast2 rejects invalid arguments", {
   mx <- generate_mobility_data(n_classes = 5, seed = 1)
