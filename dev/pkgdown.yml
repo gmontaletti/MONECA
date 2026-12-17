@@ -5,9 +5,10 @@ articles:
   loglinear-models: loglinear-models.html
   loglinear-profession-mobility: loglinear-profession-mobility.html
   moneca_fast2_guida_it: moneca_fast2_guida_it.html
+  moneca_fast2_tecnica_it: moneca_fast2_tecnica_it.html
   moneca-introduction: moneca-introduction.html
   reduce_density_guida_it: reduce_density_guida_it.html
-last_built: 2026-12-16T11:51Z
+last_built: 2026-12-17T08:14Z
 urls:
   reference: https://gmontaletti.github.io/MONECA/reference
   article: https://gmontaletti.github.io/MONECA/articles

@@ -52,6 +52,7 @@
 <div class="section level3">
 <h3 id="new-features-1-8-0-9000">New Features<a class="anchor" aria-label="anchor" href="#new-features-1-8-0-9000"></a></h3>
 <ul><li><p>New Italian vignette, “moneca_fast2(): funzionamento e applicazione alla mobilità tra professioni in Lombardia”. It describes step by step how <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> builds the segmentation and applies it to occupational mobility in Lombardy.</p></li>
+<li><p>New Italian vignette, “moneca_fast2(): documentazione tecnica dell’implementazione”. It follows a call to <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> through its internal functions and shows why the pair test is equivalent to the clique test of <code><a href="../reference/moneca.html">moneca()</a></code>.</p></li>
 <li>
 <p>New dataset <code>inst/extdata/profession_matrix_lombardia.rds</code>, a 128 x 128 integer mobility matrix. It counts transitions between employment episodes of residents of Lombardy, from mandatory communications (Comunicazioni Obbligatorie), 2016 to 2026. Rows and columns are the 127 ISTAT occupation codes at three digits, plus a <code>Total</code> row and column. Only transitions with more than 8 days without employment between the two episodes are counted, and the unit is the transition. Load it with:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">

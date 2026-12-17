@@ -500,3 +500,5 @@ professioni in Lombardia
 - [moneca_fast2(): funzionamento e applicazione alla mobilità tra
   professioni in
   Lombardia](https://gmontaletti.github.io/MONECA/dev/articles/moneca_fast2_guida_it.md):
+- [moneca_fast2(): documentazione tecnica
+  dell'implementazione](https://gmontaletti.github.io/MONECA/dev/articles/moneca_fast2_tecnica_it.md):

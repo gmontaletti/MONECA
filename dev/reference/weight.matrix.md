@@ -311,7 +311,7 @@ rr_matrix_tuned <- weight.matrix(mob_table, auto_tune = TRUE,
 #> - Weight matrices cached: 20 
 #> 
 #> Optimal small.cell.reduction: 0 
-#> Total tuning time: 34.84 seconds
+#> Total tuning time: 32.95 seconds
 #> Selected optimal small.cell.reduction: 0
 
 # Check tuning results
