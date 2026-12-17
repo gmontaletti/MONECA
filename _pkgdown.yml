@@ -127,6 +127,7 @@ articles:
     desc: "Funzionamento di moneca_fast2() e applicazione alla mobilità tra professioni in Lombardia"
     contents:
       - moneca_fast2_guida_it
+      - moneca_fast2_tecnica_it
 
 news:
   releases:

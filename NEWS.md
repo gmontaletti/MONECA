@@ -6,6 +6,10 @@
   alla mobilità tra professioni in Lombardia". It describes step by step
   how `moneca_fast2()` builds the segmentation and applies it to
   occupational mobility in Lombardy.
+* New Italian vignette, "moneca_fast2(): documentazione tecnica
+  dell'implementazione". It follows a call to `moneca_fast2()` through its
+  internal functions and shows why the pair test is equivalent to the
+  clique test of `moneca()`.
 * New dataset `inst/extdata/profession_matrix_lombardia.rds`, a
   128 x 128 integer mobility matrix. It counts transitions between
   employment episodes of residents of Lombardy, from mandatory
