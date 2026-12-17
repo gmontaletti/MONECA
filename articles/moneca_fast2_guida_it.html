@@ -1073,9 +1073,11 @@ collegate 2.947 coppie di professioni su 8.001 (36,8%).</p>
 livello, le cliques della rete dei pesi sopra la soglia. Il numero di
 cliques cresce in modo esplosivo con la densità della rete, e le tabelle
 di mobilità reali producono reti dense: le due funzioni sono quindi
-praticabili solo su tabelle piccole. Le misure fatte con moneca 1.9.0
-sulle tabelle in <code>inst/extdata</code> (impostazioni predefinite,
-limite di memoria di 32 GB) danno questi risultati:</p>
+praticabili solo su tabelle piccole. Le misure fatte sulle tabelle in
+<code>inst/extdata</code> (impostazioni predefinite, limite di memoria
+di 32 GB), con moneca 1.9.0 per <code><a href="../reference/moneca.html">moneca()</a></code> e
+<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> e con moneca 1.9.1 per
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>, danno questi risultati:</p>
 <ul>
 <li>professioni (<code>profession_matrix_lombardia.rds</code>, 127
 categorie): <code><a href="../reference/moneca.html">moneca()</a></code> e <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> superano
@@ -1083,15 +1085,17 @@ il limite dopo circa 33 secondi;</li>
 <li>gruppi ATECO (<code>sector_matrix_lombardia.rds</code>, 286
 categorie): <code><a href="../reference/moneca.html">moneca()</a></code> e <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> superano
 il limite dopo circa 50 secondi, mentre <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>
-termina in 16 millisecondi sulla matrice densa e in 43 millisecondi su
-quella sparsa, con circa 0,25 GB;</li>
+termina in circa 13 millisecondi sulla matrice densa e in 20
+millisecondi su quella sparsa, con un picco di circa 0,27 GB;</li>
 <li>divisione ATECO × professione
 (<code>sector_profession_matrix_lombardia.rds</code>, 7.967 categorie):
 <code><a href="../reference/moneca.html">moneca()</a></code> supera il limite già sulla sottomatrice delle 50
 categorie maggiori, <code>moneca_fast(use.sparse = TRUE)</code> su
 quella delle 100 maggiori e sulla matrice completa;
 <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segmenta la matrice completa in forma sparsa
-in circa 3 secondi con 0,39 GB.</li>
+in circa mezzo secondo con un picco di 0,35 GB (in forma densa circa 2,6
+secondi e 2,1 GB). Il percorso sparso è più veloce di quello denso da
+circa 1.000 categorie in su.</li>
 </ul>
 <p>Per le tabelle reali con più di qualche decina di categorie si usa
 quindi <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>. Dalla versione 1.9.0 accetta anche

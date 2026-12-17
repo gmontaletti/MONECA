@@ -273,7 +273,7 @@ GitHub: <a href="https://github.com/gmontaletti" class="external-link uri">https
 <div class="section level4">
 <h4 id="scalability-on-real-mobility-tables">Scalability on real mobility tables<a class="anchor" aria-label="anchor" href="#scalability-on-real-mobility-tables"></a>
 </h4>
-<p><code><a href="reference/moneca.html">moneca()</a></code> and <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> enumerate the cliques of the network of relative risks above <code>cut.off</code> at each level. On real mobility tables this network is dense and the number of cliques grows explosively, so both functions are practical only on small tables. Measured with moneca 1.9.0 on the tables shipped in <code>inst/extdata</code> (default parameters, <code>segment.levels = 3</code>, <code>cut.off = 1</code>, memory capped at 32 GB):</p>
+<p><code><a href="reference/moneca.html">moneca()</a></code> and <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> enumerate the cliques of the network of relative risks above <code>cut.off</code> at each level. On real mobility tables this network is dense and the number of cliques grows explosively, so both functions are practical only on small tables. Measured on the tables shipped in <code>inst/extdata</code> (default parameters, <code>segment.levels = 3</code>, <code>cut.off = 1</code>, memory capped at 32 GB; memory is the peak footprint of the process): the <code><a href="reference/moneca.html">moneca()</a></code> and <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> columns with moneca 1.9.0, the <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> column with moneca 1.9.1.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -292,13 +292,13 @@ GitHub: <a href="https://github.com/gmontaletti" class="external-link uri">https
 <td>127 occupations (<code>profession_matrix_lombardia.rds</code>)</td>
 <td>exceeds 32 GB after about 33 s</td>
 <td>exceeds 32 GB after about 33 s</td>
-<td>completes, about 0.25 GB</td>
+<td>completes, about 0.26 GB</td>
 </tr>
 <tr>
 <td>286 ATECO groups (<code>sector_matrix_lombardia.rds</code>)</td>
 <td>exceeds 32 GB after about 50 s</td>
 <td>exceeds 32 GB after about 50 s</td>
-<td>16 ms dense, 43 ms sparse, about 0.25 GB</td>
+<td>about 13 ms dense, 20 ms sparse, about 0.27 GB</td>
 </tr>
 <tr>
 <td>ATECO division x occupation, 50 largest nodes</td>
@@ -310,17 +310,17 @@ GitHub: <a href="https://github.com/gmontaletti" class="external-link uri">https
 <td>ATECO division x occupation, 100 largest nodes</td>
 <td>not run</td>
 <td>exceeds 32 GB after about 30 s (sparse)</td>
-<td>not measured (250 nodes: 13 ms dense, 29 ms sparse)</td>
+<td>not measured (250 nodes: about 12 ms dense, 21 ms sparse)</td>
 </tr>
 <tr>
 <td>ATECO division x occupation, 7,967 nodes (<code>sector_profession_matrix_lombardia.rds</code>)</td>
 <td>not run</td>
 <td>exceeds 32 GB after about 2.6 min (sparse)</td>
-<td>about 3 s; 0.39 GB sparse, 2.1 GB dense</td>
+<td>0.52 s and 0.35 GB sparse; 2.6 s and 2.1 GB dense</td>
 </tr>
 </tbody>
 </table>
-<p><code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> produces the same <code>segment.list</code> as <code><a href="reference/moneca.html">moneca()</a></code> in the package tests on synthetic matrices, and the same as <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> where the latter completes on the real tables. For real, dense tables beyond a few dozen categories use <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code>.</p>
+<p><code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> produces the same <code>segment.list</code> as <code><a href="reference/moneca.html">moneca()</a></code> in the package tests on synthetic matrices, and the same as <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> where the latter completes on the real tables. For real, dense tables beyond a few dozen categories use <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code>. With moneca 1.9.1 the sparse path is faster than the dense one from about 1,000 nodes (submatrices of the largest nodes of the 7,967-node table); the dense path remains preferable for small or full tables such as the 286 ATECO groups.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Sparse input (dgCMatrix) for a large classification table</span></span>
 <span><span class="va">mx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"sector_profession_matrix_lombardia.rds"</span>,</span>

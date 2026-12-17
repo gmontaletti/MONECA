@@ -1805,24 +1805,28 @@ with the visualization and analysis functions of the package.</p>
 each level, the cliques of the network of relative risks above
 <code>cut.off</code>. On real mobility tables this network is dense and
 the number of cliques grows explosively with its density, so both
-functions are practical only on small tables. Measured with moneca 1.9.0
-on the tables shipped in <code>inst/extdata</code> (default parameters,
+functions are practical only on small tables. Measured on the tables
+shipped in <code>inst/extdata</code> (default parameters,
 <code>segment.levels = 3</code>, <code>cut.off = 1</code>, memory capped
-at 32 GB):</p>
+at 32 GB), with moneca 1.9.0 for <code><a href="../reference/moneca.html">moneca()</a></code> and
+<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> and with moneca 1.9.1 for
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>:</p>
 <ul>
 <li>127 occupations (<code>profession_matrix_lombardia.rds</code>):
 <code><a href="../reference/moneca.html">moneca()</a></code> and <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> exceed the cap
 after about 33 s;</li>
 <li>286 ATECO groups (<code>sector_matrix_lombardia.rds</code>): both
 exceed the cap after about 50 s, while <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>
-completes in 16 ms (dense) or 43 ms (sparse) with about 0.25 GB;</li>
+completes in about 13 ms (dense) or 20 ms (sparse) with a peak of about
+0.27 GB;</li>
 <li>ATECO division by occupation
 (<code>sector_profession_matrix_lombardia.rds</code>, 7,967 nodes):
 <code><a href="../reference/moneca.html">moneca()</a></code> exceeds the cap already on the submatrix of the 50
 largest nodes, <code>moneca_fast(use.sparse = TRUE)</code> on the
 submatrix of the 100 largest nodes and on the full matrix;
-<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segments the full sparse matrix in about 3 s
-with 0.39 GB.</li>
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segments the full sparse matrix in about 0.5
+s with a peak of 0.35 GB (dense path: about 2.6 s and 2.1 GB). The
+sparse path is faster than the dense one from about 1,000 nodes.</li>
 </ul>
 <p>For real, dense tables beyond a few dozen categories use
 <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>. The code below is not evaluated in this

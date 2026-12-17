@@ -211,17 +211,23 @@ and
 enumerate the cliques of the network of relative risks above `cut.off`
 at each level. On real mobility tables this network is dense and the
 number of cliques grows explosively, so both functions are practical
-only on small tables. Measured with moneca 1.9.0 on the tables shipped
-in `inst/extdata` (default parameters, `segment.levels = 3`,
-`cut.off = 1`, memory capped at 32 GB):
+only on small tables. Measured on the tables shipped in `inst/extdata`
+(default parameters, `segment.levels = 3`, `cut.off = 1`, memory capped
+at 32 GB; memory is the peak footprint of the process): the
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+and
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+columns with moneca 1.9.0, the
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+column with moneca 1.9.1.
 
 | Table | [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md) | [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md) | [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md) |
 |----|----|----|----|
-| 127 occupations (`profession_matrix_lombardia.rds`) | exceeds 32 GB after about 33 s | exceeds 32 GB after about 33 s | completes, about 0.25 GB |
-| 286 ATECO groups (`sector_matrix_lombardia.rds`) | exceeds 32 GB after about 50 s | exceeds 32 GB after about 50 s | 16 ms dense, 43 ms sparse, about 0.25 GB |
+| 127 occupations (`profession_matrix_lombardia.rds`) | exceeds 32 GB after about 33 s | exceeds 32 GB after about 33 s | completes, about 0.26 GB |
+| 286 ATECO groups (`sector_matrix_lombardia.rds`) | exceeds 32 GB after about 50 s | exceeds 32 GB after about 50 s | about 13 ms dense, 20 ms sparse, about 0.27 GB |
 | ATECO division x occupation, 50 largest nodes | exceeds 32 GB after about 170 s | completes (0.35 s, sparse) | completes |
-| ATECO division x occupation, 100 largest nodes | not run | exceeds 32 GB after about 30 s (sparse) | not measured (250 nodes: 13 ms dense, 29 ms sparse) |
-| ATECO division x occupation, 7,967 nodes (`sector_profession_matrix_lombardia.rds`) | not run | exceeds 32 GB after about 2.6 min (sparse) | about 3 s; 0.39 GB sparse, 2.1 GB dense |
+| ATECO division x occupation, 100 largest nodes | not run | exceeds 32 GB after about 30 s (sparse) | not measured (250 nodes: about 12 ms dense, 21 ms sparse) |
+| ATECO division x occupation, 7,967 nodes (`sector_profession_matrix_lombardia.rds`) | not run | exceeds 32 GB after about 2.6 min (sparse) | 0.52 s and 0.35 GB sparse; 2.6 s and 2.1 GB dense |
 
 [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
 produces the same `segment.list` as
@@ -231,6 +237,10 @@ in the package tests on synthetic matrices, and the same as
 where the latter completes on the real tables. For real, dense tables
 beyond a few dozen categories use
 [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md).
+With moneca 1.9.1 the sparse path is faster than the dense one from
+about 1,000 nodes (submatrices of the largest nodes of the 7,967-node
+table); the dense path remains preferable for small or full tables such
+as the 286 ATECO groups.
 
 ``` r
 

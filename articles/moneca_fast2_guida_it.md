@@ -674,8 +674,13 @@ elencano, a ogni livello, le cliques della rete dei pesi sopra la
 soglia. Il numero di cliques cresce in modo esplosivo con la densità
 della rete, e le tabelle di mobilità reali producono reti dense: le due
 funzioni sono quindi praticabili solo su tabelle piccole. Le misure
-fatte con moneca 1.9.0 sulle tabelle in `inst/extdata` (impostazioni
-predefinite, limite di memoria di 32 GB) danno questi risultati:
+fatte sulle tabelle in `inst/extdata` (impostazioni predefinite, limite
+di memoria di 32 GB), con moneca 1.9.0 per
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md) e
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+e con moneca 1.9.1 per
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md),
+danno questi risultati:
 
 - professioni (`profession_matrix_lombardia.rds`, 127 categorie):
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
@@ -688,8 +693,8 @@ predefinite, limite di memoria di 32 GB) danno questi risultati:
   [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
   superano il limite dopo circa 50 secondi, mentre
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  termina in 16 millisecondi sulla matrice densa e in 43 millisecondi su
-  quella sparsa, con circa 0,25 GB;
+  termina in circa 13 millisecondi sulla matrice densa e in 20
+  millisecondi su quella sparsa, con un picco di circa 0,27 GB;
 - divisione ATECO × professione
   (`sector_profession_matrix_lombardia.rds`, 7.967 categorie):
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
@@ -697,8 +702,10 @@ predefinite, limite di memoria di 32 GB) danno questi risultati:
   `moneca_fast(use.sparse = TRUE)` su quella delle 100 maggiori e sulla
   matrice completa;
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  segmenta la matrice completa in forma sparsa in circa 3 secondi con
-  0,39 GB.
+  segmenta la matrice completa in forma sparsa in circa mezzo secondo
+  con un picco di 0,35 GB (in forma densa circa 2,6 secondi e 2,1 GB).
+  Il percorso sparso è più veloce di quello denso da circa 1.000
+  categorie in su.
 
 Per le tabelle reali con più di qualche decina di categorie si usa
 quindi

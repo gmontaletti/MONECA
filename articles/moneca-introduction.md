@@ -1753,9 +1753,14 @@ and
 enumerate, at each level, the cliques of the network of relative risks
 above `cut.off`. On real mobility tables this network is dense and the
 number of cliques grows explosively with its density, so both functions
-are practical only on small tables. Measured with moneca 1.9.0 on the
-tables shipped in `inst/extdata` (default parameters,
-`segment.levels = 3`, `cut.off = 1`, memory capped at 32 GB):
+are practical only on small tables. Measured on the tables shipped in
+`inst/extdata` (default parameters, `segment.levels = 3`, `cut.off = 1`,
+memory capped at 32 GB), with moneca 1.9.0 for
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+and
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+and with moneca 1.9.1 for
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md):
 
 - 127 occupations (`profession_matrix_lombardia.rds`):
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
@@ -1765,7 +1770,8 @@ tables shipped in `inst/extdata` (default parameters,
 - 286 ATECO groups (`sector_matrix_lombardia.rds`): both exceed the cap
   after about 50 s, while
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  completes in 16 ms (dense) or 43 ms (sparse) with about 0.25 GB;
+  completes in about 13 ms (dense) or 20 ms (sparse) with a peak of
+  about 0.27 GB;
 - ATECO division by occupation
   (`sector_profession_matrix_lombardia.rds`, 7,967 nodes):
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
@@ -1773,7 +1779,9 @@ tables shipped in `inst/extdata` (default parameters,
   `moneca_fast(use.sparse = TRUE)` on the submatrix of the 100 largest
   nodes and on the full matrix;
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  segments the full sparse matrix in about 3 s with 0.39 GB.
+  segments the full sparse matrix in about 0.5 s with a peak of 0.35 GB
+  (dense path: about 2.6 s and 2.1 GB). The sparse path is faster than
+  the dense one from about 1,000 nodes.
 
 For real, dense tables beyond a few dozen categories use
 [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md).

@@ -1399,17 +1399,22 @@ knitr::kable(tempi, digits = 3,
 
 | categorie | cliques_livello_1 | moneca_s | moneca_fast2_s |
 |----------:|------------------:|---------:|---------------:|
-|        10 |                35 |    0.336 |          0.001 |
-|        30 |               119 |    0.361 |          0.001 |
-|        60 |               313 |    0.563 |          0.002 |
-|       100 |               943 |    2.642 |          0.002 |
+|        10 |                35 |    0.258 |          0.000 |
+|        30 |               119 |    0.294 |          0.001 |
+|        60 |               313 |    0.561 |          0.002 |
+|       100 |               943 |    2.746 |          0.003 |
 
 Tempi di esecuzione in secondi (segment.levels = 3) {.table}
 
 Sulle tabelle reali la rete è molto più densa e l’elenco delle cliques
 diventa impraticabile già con poche decine di categorie. Le misure fatte
-con moneca 1.9.0 sulle tabelle in `inst/extdata` (impostazioni
-predefinite, limite di memoria di 32 GB) danno questi risultati:
+sulle tabelle in `inst/extdata` (impostazioni predefinite, limite di
+memoria di 32 GB), con moneca 1.9.0 per
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md) e
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+e con moneca 1.9.1 per
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md),
+danno questi risultati:
 
 - professioni (127 categorie):
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
@@ -1422,16 +1427,21 @@ predefinite, limite di memoria di 32 GB) danno questi risultati:
   [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
   superano il limite dopo circa 50 secondi;
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  termina in 16 millisecondi sulla matrice densa e in 43 millisecondi su
-  quella sparsa, con circa 0,25 GB;
+  termina in circa 13 millisecondi sulla matrice densa e in 20
+  millisecondi su quella sparsa, con un picco di circa 0,27 GB;
 - divisione ATECO × professione (7.967 categorie):
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
   supera il limite già sulla sottomatrice delle 50 categorie maggiori,
   `moneca_fast(use.sparse = TRUE)` su quella delle 100 maggiori e sulla
   matrice completa;
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  segmenta la matrice completa in circa 3 secondi, con 0,39 GB in forma
-  sparsa e 2,1 GB in forma densa.
+  segmenta la matrice completa in circa 0,5 secondi con un picco di 0,35
+  GB in forma sparsa e in circa 2,6 secondi con 2,1 GB in forma densa.
+  Con il ciclo di fusione compilato della 1.9.1 il percorso sparso è più
+  veloce di quello denso da circa 1.000 categorie in su (con la 1.9.0 i
+  due percorsi si equivalevano solo intorno alle 8.000 categorie);
+  l’impronta di lavoro, cioè il picco meno la memoria dopo il
+  caricamento dei dati, è di circa 0,1 GB contro 1,4 GB.
 
 Il costo di
 [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
