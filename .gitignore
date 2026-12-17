@@ -16,3 +16,8 @@ graphify-out/
 
 # Configurazione locale della macchina: non deve finire su CI
 .Renviron
+
+# Compiled code
+src/*.o
+src/*.so
+src/*.dll

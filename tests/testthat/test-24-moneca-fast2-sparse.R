@@ -250,3 +250,94 @@ test_that("the sparse path does not allocate n x n objects", {
   )))
   expect_identical(sum(alloc_bytes >= threshold), 0L)
 })
+
+# 6. Compiled merge loop -----
+
+# The C++ merge loop of the sparse path against the R merge loop of the dense
+# path, on the same edges. The dgCMatrix keeps a structural diagonal, which
+# the adjacency test must ignore.
+merge_both <- function(adj, edges) {
+  n <- nrow(adj)
+  w <- methods::as(methods::as(adj * 1, "generalMatrix"), "CsparseMatrix")
+  w <- w + Matrix::Diagonal(n)
+  cpp <- moneca:::.mf2_merge_sparse_cpp(
+    edges[, 1L],
+    edges[, 2L],
+    n,
+    w@p,
+    w@i
+  )
+  list(cpp = cpp, r = moneca:::.mf2_merge(edges, adj, n))
+}
+
+test_that("the compiled merge loop keeps size and id rules", {
+  n <- 5L
+  adj <- matrix(TRUE, n, n)
+  diag(adj) <- FALSE
+
+  # Equal size: the smaller id wins
+  edges <- cbind(c(2L, 4L, 3L, 5L), c(1L, 3L, 1L, 4L))
+  res <- merge_both(adj, edges)
+  expect_identical(res$cpp, rep(1L, n))
+  expect_identical(as.numeric(res$cpp), res$r)
+
+  # Larger group keeps its id
+  edges <- cbind(c(5L, 2L, 3L, 4L), c(4L, 1L, 1L, 1L))
+  res <- merge_both(adj, edges)
+  expect_identical(res$cpp, rep(2L, n))
+
+  # A missing cross pair blocks the merge; node 5 stays free
+  adj_blocked <- adj
+  adj_blocked[4, 2] <- adj_blocked[2, 4] <- FALSE
+  edges <- cbind(c(2L, 4L, 3L), c(1L, 3L, 1L))
+  res <- merge_both(adj_blocked, edges)
+  expect_identical(res$cpp, c(1L, 1L, 2L, 2L, 0L))
+  expect_identical(as.numeric(res$cpp), res$r)
+
+  # No edges: every node is free
+  empty <- matrix(0L, 0L, 2L)
+  w <- methods::as(Matrix::Diagonal(3), "CsparseMatrix")
+  w <- methods::as(methods::as(w, "generalMatrix"), "CsparseMatrix")
+  expect_identical(
+    moneca:::.mf2_merge_sparse_cpp(empty[, 1], empty[, 2], 3L, w@p, w@i),
+    integer(3)
+  )
+})
+
+test_that("the compiled merge loop matches the R loop on random graphs", {
+  set.seed(77)
+  for (iteration in 1:80) {
+    n <- sample(4:25, 1)
+    adj <- matrix(FALSE, n, n)
+    adj[lower.tri(adj)] <- stats::runif(n * (n - 1) / 2) < stats::runif(1)
+    adj <- adj | t(adj)
+    lower <- which(lower.tri(adj) & adj, arr.ind = TRUE)
+    if (nrow(lower) == 0L) {
+      next
+    }
+    edges <- lower[sample.int(nrow(lower)), , drop = FALSE]
+    res <- merge_both(adj, edges)
+    expect_identical(
+      as.numeric(res$cpp),
+      res$r,
+      info = sprintf("iteration %d, n=%d", iteration, n)
+    )
+  }
+})
+
+test_that("the compiled merge loop rejects malformed input", {
+  w <- methods::as(Matrix::Diagonal(3), "CsparseMatrix")
+  w <- methods::as(methods::as(w, "generalMatrix"), "CsparseMatrix")
+  expect_error(
+    moneca:::.mf2_merge_sparse_cpp(1L, c(1L, 2L), 3L, w@p, w@i),
+    "same length"
+  )
+  expect_error(
+    moneca:::.mf2_merge_sparse_cpp(4L, 1L, 3L, w@p, w@i),
+    "out of range"
+  )
+  expect_error(
+    moneca:::.mf2_merge_sparse_cpp(2L, 1L, 4L, w@p, w@i),
+    "length n \\+ 1"
+  )
+})

@@ -158,6 +158,8 @@
 #' @importFrom utils tail setTxtProgressBar txtProgressBar packageVersion head
 #' @importFrom scales percent_format
 #' @importFrom tidyr pivot_longer
+#' @importFrom Rcpp sourceCpp
+#' @useDynLib moneca, .registration = TRUE
 #' @name _PACKAGE
 #' @aliases moneca-package
 NULL

@@ -1,3 +1,24 @@
+# moneca 1.9.1
+
+## Performance
+
+* The merge loop of `moneca_fast2()` on sparse input now runs in compiled
+  code (Rcpp). On the 7,967-node ATECO × occupation matrix shipped in
+  `inst/extdata` the run time falls from about 2.8 s to about 0.6 s. The
+  segments are unchanged. The package now contains compiled code and
+  requires a C++ compiler when installed from source.
+* The final relabelling step of each level of `moneca_fast2()` no longer
+  scans the membership once per segment.
+
+## Documentation
+
+* README, vignettes and the help page of `moneca_fast()` describe the
+  limits of `moneca()` and `moneca_fast()` on real mobility tables. Both
+  enumerate cliques: with default parameters they exceed 32 GB of memory on
+  the 127-occupation and 286-sector tables shipped in `inst/extdata`. For
+  these tables `moneca_fast2()` is the recommended function. Statements that
+  `moneca_fast2()` rejects sparse matrices have been removed.
+
 # moneca 1.9.0
 
 ## New Features

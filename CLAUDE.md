@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 moneca (Mobility Network Clustering Analysis) is an R package that creates weighted networks from mobility tables and uses cliques to create discrete and nested clusters. The package analyzes social mobility patterns through graph-theoretic approaches.
 
-**Current Status (v1.9.0)**: The package exports 37 functions, organized into core analysis, data generation, modern visualization, analysis tools, directed analysis, and legacy compatibility functions. The `symmetric_method` parameter in `moneca_fast()` supports min-reciprocity clustering, and directed asymmetry diagnostics are available via `compute_asymmetry_scores()` and `flag_asymmetric_segments()`. Scalable clustering backends (hierarchical DC-SBM, with bipartite / flow / NMF / DuckDB directions planned) live in the sister package [`monecascale`](https://github.com/gmontaletti/monecascale) — see `reference/moneca/SCALING_ROADMAP.md` for the full roadmap.
+**Current Status (v1.9.1)**: The package exports 37 functions, organized into core analysis, data generation, modern visualization, analysis tools, directed analysis, and legacy compatibility functions. The `symmetric_method` parameter in `moneca_fast()` supports min-reciprocity clustering, and directed asymmetry diagnostics are available via `compute_asymmetry_scores()` and `flag_asymmetric_segments()`. Scalable clustering backends (hierarchical DC-SBM, with bipartite / flow / NMF / DuckDB directions planned) live in the sister package [`monecascale`](https://github.com/gmontaletti/monecascale) — see `reference/moneca/SCALING_ROADMAP.md` for the full roadmap.
 
 ## Package Development Commands
 
@@ -321,5 +321,5 @@ devtools::build_vignettes()
 - Added `symmetric_method` parameter to `moneca_fast()` for min-reciprocity clustering
 - Added directed asymmetry diagnostics (`compute_asymmetry_scores()`, `flag_asymmetric_segments()`)
 - Demoted `refine_segments()` and `compare_moneca_results()` to internal after evaluation on real data
-- 37 exported functions (see the Exported API section); `moneca_fast2()` added in 1.8.0; sparse input to `moneca_fast2()` added in 1.9.0.
+- 37 exported functions (see the Exported API section); `moneca_fast2()` added in 1.8.0; sparse input to `moneca_fast2()` added in 1.9.0; compiled (Rcpp) sparse merge loop in 1.9.1.
 - Sparse-matrix support in `moneca_fast(use.sparse = TRUE)` now preserves sparsity end-to-end through dedicated helpers in `R/sparse_helpers.R`; memory scales with `nnz(mx)`.

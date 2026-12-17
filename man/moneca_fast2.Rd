@@ -169,11 +169,11 @@ input that is analysed, not the algorithm: the result equals
 
 \strong{Sparse input.} When \code{mx} is a \code{sparseMatrix} the
 computation never builds a dense matrix of the size of \code{mx}: the
-relative risks are computed on the non-zero cells only, the adjacency test
-of the merge loop reads the neighbour lists of the sparse weight matrix, and
-the levels are aggregated with sparse products. Memory therefore grows with
-the number of non-zero cells, not with the square of the number of
-categories. The segments are the same as those returned for
+relative risks are computed on the non-zero cells only, the merge loop runs
+in compiled code (C++, via Rcpp) and tests adjacency directly on the column
+structure of the sparse weight matrix, and the levels are aggregated with
+sparse products. Memory therefore grows with the number of non-zero cells,
+not with the square of the number of categories. The segments are the same as those returned for
 \code{as.matrix(mx)}, and \code{mat.list} holds the same values as
 \code{dgCMatrix} objects. The options that rely on dense computations are
 not available with sparse input and raise an error: \code{cut.off < 0},

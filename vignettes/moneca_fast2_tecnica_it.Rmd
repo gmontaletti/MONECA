@@ -181,8 +181,9 @@ knitr::kable(core, caption = "Conteggi dell'esempio (senza totali)")
 
 La sezione 6.1 di `moneca_fast2()` controlla l'input prima di qualsiasi
 calcolo. `mx` deve essere una matrice numerica quadrata; un `data.frame` è
-convertito con `as.matrix()`, una matrice sparsa del pacchetto Matrix è
-rifiutata. Gli argomenti numerici scalari passano per `.mf2_check_number()`,
+convertito con `as.matrix()`, una matrice sparsa del pacchetto Matrix
+(dalla versione 1.9.0) seleziona il percorso sparso, che non è descritto in
+questo documento. Gli argomenti numerici scalari passano per `.mf2_check_number()`,
 quelli che ammettono `TRUE`, `FALSE` o `"auto"` per `.mf2_check_flag()`:
 
 ```{r codice-validazione, comment = ""}
@@ -953,6 +954,28 @@ knitr::kable(tempi, digits = 3,
              caption = "Tempi di esecuzione in secondi (segment.levels = 3)")
 ```
 
+Sulle tabelle reali la rete è molto più densa e l'elenco delle cliques
+diventa impraticabile già con poche decine di categorie. Le misure fatte con
+moneca 1.9.0 sulle tabelle in `inst/extdata` (impostazioni predefinite,
+limite di memoria di 32 GB) danno questi risultati:
+
+- professioni (127 categorie): `moneca()` e `moneca_fast()` superano il
+  limite dopo circa 33 secondi;
+- gruppi ATECO (286 categorie): `moneca()` e `moneca_fast()` superano il
+  limite dopo circa 50 secondi; `moneca_fast2()` termina in 16 millisecondi
+  sulla matrice densa e in 43 millisecondi su quella sparsa, con circa
+  0,25 GB;
+- divisione ATECO × professione (7.967 categorie): `moneca()` supera il
+  limite già sulla sottomatrice delle 50 categorie maggiori,
+  `moneca_fast(use.sparse = TRUE)` su quella delle 100 maggiori e sulla
+  matrice completa; `moneca_fast2()` segmenta la matrice completa in circa
+  3 secondi, con 0,39 GB in forma sparsa e 2,1 GB in forma densa.
+
+Il costo di `moneca_fast2()` è proporzionale al numero di test di fusione,
+quello di `moneca()` e `moneca_fast()` al numero di cliques: sulle tabelle
+reali con più di qualche decina di categorie solo `moneca_fast2()` è
+praticabile.
+
 # 5. Parità e opzioni
 
 ```{r opzioni, echo = FALSE}
@@ -986,8 +1009,11 @@ knitr::kable(opzioni, col.names = c("Opzione", "Effetto", "Parità"))
 ```
 
 Gli argomenti `max.clique.size`, `use.sparse`, `min.density`, `isolates` e
-`progress` di `moneca_fast()` non sono disponibili e le matrici sparse sono
-rifiutate; per queste esigenze si usa `moneca_fast()`.
+`progress` di `moneca_fast()` non sono disponibili; per queste esigenze si usa
+`moneca_fast()`, che però elenca le cliques ed è praticabile solo su tabelle
+piccole (paragrafo 4). Le matrici sparse del pacchetto Matrix sono accettate
+dalla versione 1.9.0; con esse non sono disponibili `cut.off < 0`,
+`auto_tune` e `reduce_density`.
 
 # 6. Verifiche nel pacchetto
 

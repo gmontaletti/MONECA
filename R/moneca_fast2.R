@@ -165,12 +165,12 @@ weight_matrix_nogc <- function(
 # Merge loop. group[v] is the id of the group of node v (the rank of the edge
 # that created the group) or 0 for a free node; members[[g]] holds the nodes of
 # group g. Two groups merge when all their cross pairs are adjacent; the larger
-# group keeps its id and, on equal size, the smaller id wins. The adjacency is
-# either a dense logical matrix or, on the sparse path, a function
-# is_complete(nodes_a, nodes_b). The dense test is evaluated inline because a
-# function call per tested edge slows the dense path by about 10%.
+# group keeps its id and, on equal size, the smaller id wins. adj is the dense
+# logical adjacency matrix; the test is evaluated inline because a function
+# call per tested edge slows the loop by about 10%. The sparse path uses the
+# C++ counterpart .mf2_merge_sparse_cpp() (src/mf2_merge.cpp), which reads the
+# adjacency from the column pointers of the dgCMatrix.
 .mf2_merge <- function(sorted_edges, adj, n) {
-  dense_adj <- is.matrix(adj)
   n_edges <- nrow(sorted_edges)
   edge_row <- sorted_edges[, 1L]
   edge_col <- sorted_edges[, 2L]
@@ -197,12 +197,7 @@ weight_matrix_nogc <- function(
     nodes_a <- if (ga == 0) a else members[[ga]]
     nodes_b <- if (gb == 0) b else members[[gb]]
 
-    complete <- if (dense_adj) {
-      all(adj[nodes_a, nodes_b])
-    } else {
-      adj(nodes_a, nodes_b)
-    }
-    if (!complete) {
+    if (!all(adj[nodes_a, nodes_b])) {
       next
     }
 
@@ -239,11 +234,11 @@ weight_matrix_nogc <- function(
   membership <- as.factor(group)
   levels(membership) <- seq_len(nlevels(membership))
 
-  lev <- levels(membership)
-  cliques <- vector("list", length(lev))
-  for (i in seq_along(lev)) {
-    cliques[[i]] <- which(membership == lev[i])
-  }
+  # Node indices of each group in level order, increasing within the group and
+  # unnamed, as which(membership == level) returned them (the factor
+  # comparison drops the names); a single split() replaces the scan of the
+  # whole vector for every level.
+  cliques <- unname(split(seq_along(membership), membership))
   list(membership = membership, cliques = cliques)
 }
 
@@ -260,12 +255,18 @@ weight_matrix_nogc <- function(
     # No edge above the cut-off: find.segments() returns a single segment
     return(list(membership = as.factor(rep(1, n)), cliques = list(1:n)))
   }
-  adj <- if (is_sparse) {
-    .mf2_is_complete_sparse(.mf2_neighbors_sparse(w))
+  group <- if (is_sparse) {
+    # Merge loop in C++ on the CSC structure of the symmetric weight matrix
+    .mf2_merge_sparse_cpp(
+      sorted_edges[, 1L],
+      sorted_edges[, 2L],
+      n,
+      w@p,
+      w@i
+    )
   } else {
-    .mf2_adjacency(w)
+    .mf2_merge(sorted_edges, .mf2_adjacency(w), n)
   }
-  group <- .mf2_merge(sorted_edges, adj, n)
   .mf2_finalize(group, w)
 }
 
@@ -523,11 +524,11 @@ weight_matrix_nogc <- function(
 #'
 #' \strong{Sparse input.} When \code{mx} is a \code{sparseMatrix} the
 #' computation never builds a dense matrix of the size of \code{mx}: the
-#' relative risks are computed on the non-zero cells only, the adjacency test
-#' of the merge loop reads the neighbour lists of the sparse weight matrix, and
-#' the levels are aggregated with sparse products. Memory therefore grows with
-#' the number of non-zero cells, not with the square of the number of
-#' categories. The segments are the same as those returned for
+#' relative risks are computed on the non-zero cells only, the merge loop runs
+#' in compiled code (C++, via Rcpp) and tests adjacency directly on the column
+#' structure of the sparse weight matrix, and the levels are aggregated with
+#' sparse products. Memory therefore grows with the number of non-zero cells,
+#' not with the square of the number of categories. The segments are the same as those returned for
 #' \code{as.matrix(mx)}, and \code{mat.list} holds the same values as
 #' \code{dgCMatrix} objects. The options that rely on dense computations are
 #' not available with sparse input and raise an error: \code{cut.off < 0},
@@ -864,38 +865,6 @@ moneca_fast2 <- function(
   edge_col <- edge_col[keep]
   edge_order <- order(x[keep], decreasing = TRUE)
   cbind(row = edge_row[edge_order], col = edge_col[edge_order])
-}
-
-# Sparse counterpart of .mf2_adjacency(): neighbours of each node, read from
-# the column pointers of the symmetric weight matrix. Every structural entry
-# is an edge (weights equal to cut.off and Inf included); the diagonal is
-# excluded.
-.mf2_neighbors_sparse <- function(w) {
-  n <- ncol(w)
-  nb_row <- w@i + 1L
-  nb_col <- rep.int(seq_len(n), diff(w@p))
-  off_diag <- nb_row != nb_col
-  nb <- split(
-    nb_row[off_diag],
-    factor(nb_col[off_diag], levels = seq_len(n))
-  )
-  names(nb) <- NULL
-  nb
-}
-
-# Adjacency test of the merge loop on the neighbour list: every node of
-# nodes_a must have every node of nodes_b among its neighbours.
-.mf2_is_complete_sparse <- function(nb) {
-  function(nodes_a, nodes_b) {
-    n_b <- length(nodes_b)
-    for (a in nodes_a) {
-      nb_a <- nb[[a]]
-      if (length(nb_a) < n_b || !all(nodes_b %in% nb_a)) {
-        return(FALSE)
-      }
-    }
-    TRUE
-  }
 }
 
 # Sparse counterpart of the dense margin detection

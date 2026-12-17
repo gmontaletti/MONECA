@@ -181,9 +181,13 @@ Memory-optimized version of the main function for performing hierarchical cluste
 analysis on mobility tables. MONECA creates weighted networks from mobility data and
 uses cliques to identify discrete and nested clusters of positions with high internal mobility.
 
-An optimized version of the moneca algorithm with improved performance for large datasets.
-Implements various performance optimizations including vectorization and early stopping.
-Supports automatic margin detection and optional density reduction for large matrices.
+An optimized version of the moneca algorithm. Implements performance
+optimizations such as vectorization and early stopping, and supports
+automatic margin detection and optional density reduction. Like
+\code{\link{moneca}}, it enumerates the cliques of the thresholded network,
+so it is practical only on small or sparse tables; for dense mobility tables
+with more than a few dozen categories use \code{\link{moneca_fast2}} (see
+the section "Scalability on dense tables").
 }
 \details{
 This version includes intelligent memory management for dense graphs and optimized
@@ -249,9 +253,11 @@ non-parity performance opt-ins for dense fixtures.
 
 \strong{When to use:}
 \itemize{
-  \item Any system - recommended for most use cases
-  \item Small to large datasets
-  \item When you want explicit control over optimization parameters
+  \item Small tables, or sparse tables whose thresholded network has few
+    cliques
+  \item When the options specific to this function are needed
+    (\code{max.clique.size}, \code{use_maximal_cliques}, \code{min.density},
+    \code{isolates}, \code{progress}, \code{reduce_density})
 }
 }
 \note{
@@ -260,6 +266,31 @@ Setting \code{use.sparse = TRUE} (or passing a \code{dgCMatrix}, which
   to be installed; otherwise the function errors. The default dense path does
   not depend on \code{Matrix} at all.
 }
+\section{Scalability on dense tables}{
+
+At each level \code{moneca_fast()}, like \code{\link{moneca}}, enumerates
+the cliques of the network of relative risks above \code{cut.off}. The
+number of cliques grows explosively with the density of that network, so on
+real, dense mobility tables memory and time run out well before the number
+of categories becomes large. Measured with moneca 1.9.0 on the tables in
+\code{inst/extdata} (default parameters, memory capped at 32 GB):
+\itemize{
+  \item 127 occupations (\code{profession_matrix_lombardia.rds}):
+    \code{moneca()} and \code{moneca_fast()} exceed the cap after about 33 s;
+  \item 286 ATECO groups (\code{sector_matrix_lombardia.rds}): both exceed
+    the cap after about 50 s;
+  \item ATECO division by occupation
+    (\code{sector_profession_matrix_lombardia.rds}, 7,967 nodes):
+    \code{moneca()} exceeds the cap already on the submatrix of the 50
+    largest nodes, \code{moneca_fast(use.sparse = TRUE)} on the submatrix of
+    the 100 largest nodes and on the full matrix.
+}
+\code{\link{moneca_fast2}} reproduces the \code{moneca()} segmentation
+without enumerating cliques and accepts sparse \code{Matrix} input. On the
+same tables it completes in milliseconds (286 ATECO groups) and in a few
+seconds with less than 0.5 GB on the sparse 7,967-node matrix.
+}
+
 \examples{
 # Generate synthetic mobility data
 mobility_data <- generate_mobility_data(n_classes = 6, seed = 42)
@@ -296,5 +327,6 @@ Sociology, 51(6), 1257-1276.
 \code{\link{segment.membership}} for extracting memberships
 
 \code{\link{moneca}} for the original implementation,
-  \code{\link{reduce_density}} for density reduction details
+  \code{\link{moneca_fast2}} for the clique-free implementation suited to
+  dense tables, \code{\link{reduce_density}} for density reduction details
 }
