@@ -842,7 +842,7 @@ seg_tuned <- moneca(mobility_data, segment.levels = 3,
 #> - Weight matrices cached: 20 
 #> 
 #> Optimal small.cell.reduction: 51 
-#> Total tuning time: 1.07 seconds
+#> Total tuning time: 49.44 seconds
 #> Selected optimal small.cell.reduction: 51
 #> 
   |                                                                            
@@ -1142,7 +1142,7 @@ seg_tuned <- moneca(mobility_data, segment.levels = 3,
 #> - Weight matrices cached: 20 
 #> 
 #> Optimal small.cell.reduction: 10 
-#> Total tuning time: 31.17 seconds
+#> Total tuning time: 26.25 seconds
 #> Selected optimal small.cell.reduction: 10
 #> 
   |                                                                            
@@ -1210,7 +1210,7 @@ seg_tuned <- moneca(mobility_data, segment.levels = 3,
 #> - Weight matrices cached: 20 
 #> 
 #> Optimal small.cell.reduction: 0 
-#> Total tuning time: 3.79 seconds
+#> Total tuning time: 3.03 seconds
 #> Selected optimal small.cell.reduction: 0
 print(seg_tuned)
 #> 

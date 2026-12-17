@@ -23,3 +23,14 @@ Guida alla riduzione della densità delle matrici
 
 - [Riduzione della Densità per Matrici di Mobilità di Grandi
   Dimensioni](https://gmontaletti.github.io/MONECA/articles/reduce_density_guida_it.md):
+
+### moneca_fast2() (Italian)
+
+Funzionamento di moneca_fast2() e applicazione alla mobilità tra
+professioni in Lombardia
+
+- [moneca_fast2(): funzionamento e applicazione alla mobilità tra
+  professioni in
+  Lombardia](https://gmontaletti.github.io/MONECA/articles/moneca_fast2_guida_it.md):
+- [moneca_fast2(): documentazione tecnica
+  dell'implementazione](https://gmontaletti.github.io/MONECA/articles/moneca_fast2_tecnica_it.md):

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,32 @@
       <small>Source: <a href="https://github.com/gmontaletti/MONECA/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.0" id="moneca-190">moneca 1.9.0<a class="anchor" aria-label="anchor" href="#moneca-190"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-9-0">New Features<a class="anchor" aria-label="anchor" href="#new-features-1-9-0"></a></h3>
+<ul><li>
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> accepts sparse <code>Matrix</code> input (for example a <code>dgCMatrix</code>). The sparse path computes the relative risks, the edges and the merge test on the non-zero cells only, so memory grows with the number of non-zero cells instead of the square of the number of categories. It returns the same segments as the dense path. <code>mat.list</code> holds <code>dgCMatrix</code> objects. <code>cut.off &lt; 0</code>, <code>auto_tune = TRUE</code> and <code>reduce_density = TRUE</code> or <code>"auto"</code> are not available with sparse input; convert with <code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code> to use them.</li>
+<li>New Italian vignette, “moneca_fast2(): funzionamento e applicazione alla mobilità tra professioni in Lombardia”. It describes step by step how <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> builds the segmentation and applies it to occupational mobility in Lombardy.</li>
+<li>New Italian vignette, “moneca_fast2(): documentazione tecnica dell’implementazione”. It follows a call to <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> through its internal functions and shows why the pair test is equivalent to the clique test of <code><a href="../reference/moneca.html">moneca()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-9-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-9-0"></a></h3>
+<ul><li>
+<code><a href="../reference/segment.quality.html">segment.quality()</a></code> returned <code>NA</code> in <code>within.mobility</code> and <code>share.of.mobility</code> when <code>mat.list</code> held sparse matrices, as with <code>moneca_fast(use.sparse = TRUE)</code>. It now computes them with the <code>Matrix</code> methods, without converting the levels to dense matrices.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-data-1-9-0">New Data<a class="anchor" aria-label="anchor" href="#new-data-1-9-0"></a></h3>
+<ul><li>
+<p>New dataset <code>inst/extdata/profession_matrix_lombardia.rds</code>, a 128 x 128 integer mobility matrix. It counts transitions between employment episodes of residents of Lombardy, from mandatory communications (Comunicazioni Obbligatorie), 2016 to 2026. Rows and columns are the 127 ISTAT occupation codes at three digits, plus a <code>Total</code> row and column. Only transitions with more than 8 days without employment between the two episodes are counted, and the unit is the transition. Load it with:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"profession_matrix_lombardia.rds"</span>,</span>
+<span>                          package <span class="op">=</span> <span class="st">"moneca"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</li>
+<li><p>New dataset <code>inst/extdata/sector_matrix_lombardia.rds</code>, a 287 x 287 integer mobility matrix between the 286 ATECO groups (three digits), plus a <code>Total</code> row and column. Same transitions as <code>profession_matrix_lombardia.rds</code> (7,718,812). Labels are the group names; 32 groups without a name in the source domain are labelled with their code.</p></li>
+<li><p>New dataset <code>inst/extdata/sector_profession_matrix_lombardia.rds</code>, a sparse 7,968 x 7,968 <code>dgCMatrix</code> between the 7,967 observed pairs of ATECO division (two digits) and occupation (three digits), plus a <code>Total</code> row and column. Armed forces are excluded, as in the occupation matrix (7,718,721 transitions). Load it with <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS()</a></code> and analyse it with <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> or <code>moneca_fast(use.sparse = TRUE)</code>.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.8.0" id="moneca-180">moneca 1.8.0<a class="anchor" aria-label="anchor" href="#moneca-180"></a></h2>
 <p>Label-mobility diagnostics and corrections for separating semantic-attribution noise from real professional mobility.</p>
@@ -600,7 +626,7 @@
 <h3 id="migration-guide-0-6-0">Migration Guide<a class="anchor" aria-label="anchor" href="#migration-guide-0-6-0"></a></h3>
 <div class="section level4">
 <h4 id="for-new-users-0-6-0"><strong>For New Users</strong><a class="anchor" aria-label="anchor" href="#for-new-users-0-6-0"></a></h4>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Recommended workflow with auto-tuning</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmontaletti.github.io/MONECA/">moneca</a></span><span class="op">)</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_mobility_data.html">generate_mobility_data</a></span><span class="op">(</span>n_classes <span class="op">=</span> <span class="fl">6</span>, seed <span class="op">=</span> <span class="fl">123</span><span class="op">)</span></span>
@@ -793,7 +819,7 @@
 </ul></div>
 <div class="section level3">
 <h3 id="technical-changes-0-3-3">Technical Changes<a class="anchor" aria-label="anchor" href="#technical-changes-0-3-3"></a></h3>
-<ul><li>Replaced <code>degree()</code> with <code>strength()</code> in network statistics calculations</li>
+<ul><li>Replaced <code><a href="https://r.igraph.org/reference/degree.html" class="external-link">degree()</a></code> with <code><a href="https://r.igraph.org/reference/strength.html" class="external-link">strength()</a></code> in network statistics calculations</li>
 <li>Updated output labels to reflect weighted degree metrics:
 <ul><li>“Total Weighted Connections (Strength In + Out)”</li>
 <li>“Outward Mobility Strength (Weighted Out-Degree)”</li>

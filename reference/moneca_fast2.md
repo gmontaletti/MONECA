@@ -36,12 +36,14 @@ moneca_fast2(
 
 - mx:
 
-  A mobility table (square numeric matrix). By default the last
-  row/column must hold the row and column totals, as in
+  A mobility table: a square numeric matrix or a square sparse matrix
+  (`sparseMatrix` of the Matrix package, for example a `dgCMatrix`). By
+  default the last row/column must hold the row and column totals, as in
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md);
   see `has_margins`. Row names should identify the categories. Data
   frames are converted with
-  [`as.matrix()`](https://rdrr.io/r/base/matrix.html).
+  [`as.matrix()`](https://rdrr.io/r/base/matrix.html). Sparse input
+  selects the sparse path described in Details.
 
 - segment.levels:
 
@@ -168,7 +170,8 @@ An object of class `"moneca"` containing:
 - mat.list:
 
   A list of aggregated mobility matrices for each level. The first
-  element is `mx` (with totals).
+  element is `mx` (with totals). With sparse input the elements are
+  `dgCMatrix` objects.
 
 - small.cell.reduction:
 
@@ -242,11 +245,23 @@ that is analysed, not the algorithm: the result equals
 [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
 run on the matrix with totals appended.
 
+**Sparse input.** When `mx` is a `sparseMatrix` the computation never
+builds a dense matrix of the size of `mx`: the relative risks are
+computed on the non-zero cells only, the adjacency test of the merge
+loop reads the neighbour lists of the sparse weight matrix, and the
+levels are aggregated with sparse products. Memory therefore grows with
+the number of non-zero cells, not with the square of the number of
+categories. The segments are the same as those returned for
+`as.matrix(mx)`, and `mat.list` holds the same values as `dgCMatrix`
+objects. The options that rely on dense computations are not available
+with sparse input and raise an error: `cut.off < 0`, `auto_tune = TRUE`
+and `reduce_density = TRUE` or `"auto"`. Convert `mx` with
+[`as.matrix()`](https://rdrr.io/r/base/matrix.html) to use them.
+
 **Unsupported options.** The
 [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
 arguments `max.clique.size`, `use.sparse`, `min.density`, `isolates` and
-`progress` are not available, and sparse (`Matrix`) input is rejected.
-Use
+`progress` are not available. Use
 [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
 when these are needed.
 
@@ -255,7 +270,7 @@ when these are needed.
 [`moneca`](https://gmontaletti.github.io/MONECA/reference/moneca.md) for
 the reference implementation,
 [`moneca_fast`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
-for the clique-based implementation with sparse matrix support,
+for the clique-based implementation,
 [`weight.matrix`](https://gmontaletti.github.io/MONECA/reference/weight.matrix.md)
 for the relative risks,
 [`reduce_density`](https://gmontaletti.github.io/MONECA/reference/reduce_density.md)
@@ -394,4 +409,12 @@ segment.membership(seg_min)
 #> 6 Class 6        4.1
 #> 7 Class 7        4.1
 #> 8 Class 8        4.1
+
+# Sparse input: same segments, memory proportional to the non-zero cells
+if (requireNamespace("Matrix", quietly = TRUE)) {
+  mx_sparse <- Matrix::Matrix(mobility_data, sparse = TRUE)
+  seg_sparse <- moneca_fast2(mx_sparse, segment.levels = 3)
+  identical(seg_sparse$segment.list, seg$segment.list)
+}
+#> [1] TRUE
 ```

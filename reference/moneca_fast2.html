@@ -17,7 +17,7 @@ and does not call igraph."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,10 +92,13 @@ and does not call igraph.</p>
 
 
 <dl><dt id="arg-mx">mx<a class="anchor" aria-label="anchor" href="#arg-mx"></a></dt>
-<dd><p>A mobility table (square numeric matrix). By default the last
-row/column must hold the row and column totals, as in <code><a href="moneca.html">moneca()</a></code>;
-see <code>has_margins</code>. Row names should identify the categories. Data
-frames are converted with <code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code>.</p></dd>
+<dd><p>A mobility table: a square numeric matrix or a square sparse
+matrix (<code>sparseMatrix</code> of the <span class="pkg">Matrix</span> package, for example a
+<code>dgCMatrix</code>). By default the last row/column must hold the row and
+column totals, as in <code><a href="moneca.html">moneca()</a></code>; see <code>has_margins</code>. Row names
+should identify the categories. Data frames are converted with
+<code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code>. Sparse input selects the sparse path described in
+Details.</p></dd>
 
 
 <dt id="arg-segment-levels">segment.levels<a class="anchor" aria-label="anchor" href="#arg-segment-levels"></a></dt>
@@ -202,7 +205,8 @@ matrix is symmetrized.</p><ul><li><p><code>"sum"</code> (default): <code>w + t(w
 
     <dt>mat.list</dt>
 <dd><p>A list of aggregated mobility matrices for each level.
-      The first element is <code>mx</code> (with totals).</p></dd>
+      The first element is <code>mx</code> (with totals). With sparse input the
+      elements are <code>dgCMatrix</code> objects.</p></dd>
 
     <dt>small.cell.reduction</dt>
 <dd><p>The small cell reduction parameter used.</p></dd>
@@ -255,17 +259,27 @@ categories group together, while <code>mat.list</code> always aggregates the
 original counts. <code>has_margins = FALSE</code> or <code>"auto"</code> changes the
 input that is analysed, not the algorithm: the result equals
 <code><a href="moneca.html">moneca()</a></code> run on the matrix with totals appended.</p>
+<p><strong>Sparse input.</strong> When <code>mx</code> is a <code>sparseMatrix</code> the
+computation never builds a dense matrix of the size of <code>mx</code>: the
+relative risks are computed on the non-zero cells only, the adjacency test
+of the merge loop reads the neighbour lists of the sparse weight matrix, and
+the levels are aggregated with sparse products. Memory therefore grows with
+the number of non-zero cells, not with the square of the number of
+categories. The segments are the same as those returned for
+<code>as.matrix(mx)</code>, and <code>mat.list</code> holds the same values as
+<code>dgCMatrix</code> objects. The options that rely on dense computations are
+not available with sparse input and raise an error: <code>cut.off &lt; 0</code>,
+<code>auto_tune = TRUE</code> and <code>reduce_density = TRUE</code> or
+<code>"auto"</code>. Convert <code>mx</code> with <code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code> to use them.</p>
 <p><strong>Unsupported options.</strong> The <code><a href="moneca_fast.html">moneca_fast()</a></code> arguments
 <code>max.clique.size</code>, <code>use.sparse</code>, <code>min.density</code>,
-<code>isolates</code> and <code>progress</code> are not available, and sparse
-(<code>Matrix</code>) input is rejected. Use <code><a href="moneca_fast.html">moneca_fast()</a></code> when these are
-needed.</p>
+<code>isolates</code> and <code>progress</code> are not available. Use
+<code><a href="moneca_fast.html">moneca_fast()</a></code> when these are needed.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="moneca.html">moneca</a></code> for the reference implementation,
-  <code><a href="moneca_fast.html">moneca_fast</a></code> for the clique-based implementation with sparse
-  matrix support, <code><a href="weight.matrix.html">weight.matrix</a></code> for the relative risks,
+  <code><a href="moneca_fast.html">moneca_fast</a></code> for the clique-based implementation, <code><a href="weight.matrix.html">weight.matrix</a></code> for the relative risks,
   <code><a href="reduce_density.html">reduce_density</a></code> for density reduction,
   <code><a href="segment.membership.html">segment.membership</a></code> and <code><a href="plot_moneca_ggraph.html">plot_moneca_ggraph</a></code> for
   working with the result.</p></div>
@@ -399,6 +413,14 @@ needed.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 Class 6        4.1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7 Class 7        4.1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8 Class 8        4.1</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Sparse input: same segments, memory proportional to the non-zero cells</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"Matrix"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">mx_sparse</span> <span class="op">&lt;-</span> <span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/Matrix.html" class="external-link">Matrix</a></span><span class="op">(</span><span class="va">mobility_data</span>, sparse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">seg_sparse</span> <span class="op">&lt;-</span> <span class="fu">moneca_fast2</span><span class="op">(</span><span class="va">mx_sparse</span>, segment.levels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">seg_sparse</span><span class="op">$</span><span class="va">segment.list</span>, <span class="va">seg</span><span class="op">$</span><span class="va">segment.list</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

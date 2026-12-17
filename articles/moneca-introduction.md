@@ -1863,7 +1863,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices datasets  utils     methods   base     
 #> 
 #> other attached packages:
-#> [1] moneca_1.8.0
+#> [1] moneca_1.9.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] viridis_0.6.5      sass_0.5.0         generics_0.1.4     tidyr_1.3.2       
@@ -1879,7 +1879,7 @@ sessionInfo()
 #> [41] ragg_1.6.0         ggraph_2.2.2       pkgconfig_2.0.3    desc_1.4.3        
 #> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
 #> [49] glue_1.8.1         Rcpp_1.1.2         ggforce_0.6.0      systemfonts_1.3.6 
-#> [53] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   knitr_1.52        
+#> [53] xfun_0.64          tibble_3.3.1       tidyselect_1.2.1   knitr_1.52        
 #> [57] farver_2.1.2       htmltools_0.5.9    igraph_2.3.4       labeling_0.4.3    
 #> [61] rmarkdown_2.32     compiler_4.6.2     S7_1.0.1
 ```

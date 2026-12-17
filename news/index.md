@@ -1,5 +1,72 @@
 # Changelog
 
+## moneca 1.9.0
+
+### New Features
+
+- [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  accepts sparse `Matrix` input (for example a `dgCMatrix`). The sparse
+  path computes the relative risks, the edges and the merge test on the
+  non-zero cells only, so memory grows with the number of non-zero cells
+  instead of the square of the number of categories. It returns the same
+  segments as the dense path. `mat.list` holds `dgCMatrix` objects.
+  `cut.off < 0`, `auto_tune = TRUE` and `reduce_density = TRUE` or
+  `"auto"` are not available with sparse input; convert with
+  [`as.matrix()`](https://rdrr.io/r/base/matrix.html) to use them.
+- New Italian vignette, “moneca_fast2(): funzionamento e applicazione
+  alla mobilità tra professioni in Lombardia”. It describes step by step
+  how
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  builds the segmentation and applies it to occupational mobility in
+  Lombardy.
+- New Italian vignette, “moneca_fast2(): documentazione tecnica
+  dell’implementazione”. It follows a call to
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  through its internal functions and shows why the pair test is
+  equivalent to the clique test of
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md).
+
+### Bug Fixes
+
+- [`segment.quality()`](https://gmontaletti.github.io/MONECA/reference/segment.quality.md)
+  returned `NA` in `within.mobility` and `share.of.mobility` when
+  `mat.list` held sparse matrices, as with
+  `moneca_fast(use.sparse = TRUE)`. It now computes them with the
+  `Matrix` methods, without converting the levels to dense matrices.
+
+### New Data
+
+- New dataset `inst/extdata/profession_matrix_lombardia.rds`, a 128 x
+  128 integer mobility matrix. It counts transitions between employment
+  episodes of residents of Lombardy, from mandatory communications
+  (Comunicazioni Obbligatorie), 2016 to 2026. Rows and columns are the
+  127 ISTAT occupation codes at three digits, plus a `Total` row and
+  column. Only transitions with more than 8 days without employment
+  between the two episodes are counted, and the unit is the transition.
+  Load it with:
+
+  ``` r
+
+  mx <- readRDS(system.file("extdata", "profession_matrix_lombardia.rds",
+                            package = "moneca"))
+  ```
+
+- New dataset `inst/extdata/sector_matrix_lombardia.rds`, a 287 x 287
+  integer mobility matrix between the 286 ATECO groups (three digits),
+  plus a `Total` row and column. Same transitions as
+  `profession_matrix_lombardia.rds` (7,718,812). Labels are the group
+  names; 32 groups without a name in the source domain are labelled with
+  their code.
+
+- New dataset `inst/extdata/sector_profession_matrix_lombardia.rds`, a
+  sparse 7,968 x 7,968 `dgCMatrix` between the 7,967 observed pairs of
+  ATECO division (two digits) and occupation (three digits), plus a
+  `Total` row and column. Armed forces are excluded, as in the
+  occupation matrix (7,718,721 transitions). Load it with
+  [`readRDS()`](https://rdrr.io/r/base/readRDS.html) and analyse it with
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  or `moneca_fast(use.sparse = TRUE)`.
+
 ## moneca 1.8.0
 
 Label-mobility diagnostics and corrections for separating
@@ -900,8 +967,9 @@ print(paste("Optimal parameter:", auto_info$best_parameter))
 
 ### Technical Changes
 
-- Replaced `degree()` with `strength()` in network statistics
-  calculations
+- Replaced [`degree()`](https://r.igraph.org/reference/degree.html) with
+  [`strength()`](https://r.igraph.org/reference/strength.html) in
+  network statistics calculations
 - Updated output labels to reflect weighted degree metrics:
   - “Total Weighted Connections (Strength In + Out)”
   - “Outward Mobility Strength (Weighted Out-Degree)”
