@@ -164,9 +164,10 @@ La sezione 6.1 di
 controlla l’input prima di qualsiasi calcolo. `mx` deve essere una
 matrice numerica quadrata; un `data.frame` è convertito con
 [`as.matrix()`](https://rdrr.io/r/base/matrix.html), una matrice sparsa
-del pacchetto Matrix è rifiutata. Gli argomenti numerici scalari passano
-per `.mf2_check_number()`, quelli che ammettono `TRUE`, `FALSE` o
-`"auto"` per `.mf2_check_flag()`:
+del pacchetto Matrix (dalla versione 1.9.0) seleziona il percorso
+sparso, che non è descritto in questo documento. Gli argomenti numerici
+scalari passano per `.mf2_check_number()`, quelli che ammettono `TRUE`,
+`FALSE` o `"auto"` per `.mf2_check_flag()`:
 
 ``` r
 
@@ -671,7 +672,6 @@ gruppo che l’arco eventualmente crea.
 mostra(".mf2_merge")
 function (sorted_edges, adj, n) 
 {
-    dense_adj <- is.matrix(adj)
     n_edges <- nrow(sorted_edges)
     edge_row <- sorted_edges[, 1L]
     edge_col <- sorted_edges[, 2L]
@@ -696,13 +696,7 @@ function (sorted_edges, adj, n)
         nodes_b <- if (gb == 0) 
             b
         else members[[gb]]
-        complete <- if (dense_adj) {
-            all(adj[nodes_a, nodes_b])
-        }
-        else {
-            adj(nodes_a, nodes_b)
-        }
-        if (!complete) {
+        if (!all(adj[nodes_a, nodes_b])) {
             next
         }
         size_a <- if (ga == 0) 
@@ -1036,11 +1030,7 @@ function (group, w)
     }
     membership <- as.factor(group)
     levels(membership) <- seq_len(nlevels(membership))
-    lev <- levels(membership)
-    cliques <- vector("list", length(lev))
-    for (i in seq_along(lev)) {
-        cliques[[i]] <- which(membership == lev[i])
-    }
+    cliques <- unname(split(seq_along(membership), membership))
     list(membership = membership, cliques = cliques)
 }
 mostra(".mf2_find_segments")
@@ -1057,13 +1047,13 @@ function (w, cut.off)
     if (is.null(sorted_edges)) {
         return(list(membership = as.factor(rep(1, n)), cliques = list(1:n)))
     }
-    adj <- if (is_sparse) {
-        .mf2_is_complete_sparse(.mf2_neighbors_sparse(w))
+    group <- if (is_sparse) {
+        .mf2_merge_sparse_cpp(sorted_edges[, 1L], sorted_edges[, 2L], n, 
+            w@p, w@i)
     }
     else {
-        .mf2_adjacency(w)
+        .mf2_merge(sorted_edges, .mf2_adjacency(w), n)
     }
-    group <- .mf2_merge(sorted_edges, adj, n)
     .mf2_finalize(group, w)
 }
 ```
@@ -1409,12 +1399,49 @@ knitr::kable(tempi, digits = 3,
 
 | categorie | cliques_livello_1 | moneca_s | moneca_fast2_s |
 |----------:|------------------:|---------:|---------------:|
-|        10 |                35 |    0.210 |          0.001 |
-|        30 |               119 |    0.249 |          0.001 |
-|        60 |               313 |    0.462 |          0.002 |
-|       100 |               943 |    2.419 |          0.002 |
+|        10 |                35 |    0.336 |          0.001 |
+|        30 |               119 |    0.361 |          0.001 |
+|        60 |               313 |    0.563 |          0.002 |
+|       100 |               943 |    2.642 |          0.002 |
 
 Tempi di esecuzione in secondi (segment.levels = 3) {.table}
+
+Sulle tabelle reali la rete è molto più densa e l’elenco delle cliques
+diventa impraticabile già con poche decine di categorie. Le misure fatte
+con moneca 1.9.0 sulle tabelle in `inst/extdata` (impostazioni
+predefinite, limite di memoria di 32 GB) danno questi risultati:
+
+- professioni (127 categorie):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  e
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+  superano il limite dopo circa 33 secondi;
+- gruppi ATECO (286 categorie):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  e
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+  superano il limite dopo circa 50 secondi;
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  termina in 16 millisecondi sulla matrice densa e in 43 millisecondi su
+  quella sparsa, con circa 0,25 GB;
+- divisione ATECO × professione (7.967 categorie):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  supera il limite già sulla sottomatrice delle 50 categorie maggiori,
+  `moneca_fast(use.sparse = TRUE)` su quella delle 100 maggiori e sulla
+  matrice completa;
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  segmenta la matrice completa in circa 3 secondi, con 0,39 GB in forma
+  sparsa e 2,1 GB in forma densa.
+
+Il costo di
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+è proporzionale al numero di test di fusione, quello di
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md) e
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+al numero di cliques: sulle tabelle reali con più di qualche decina di
+categorie solo
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+è praticabile.
 
 ## 5. Parità e opzioni
 
@@ -1431,9 +1458,12 @@ Tempi di esecuzione in secondi (segment.levels = 3) {.table}
 Gli argomenti `max.clique.size`, `use.sparse`, `min.density`, `isolates`
 e `progress` di
 [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
-non sono disponibili e le matrici sparse sono rifiutate; per queste
-esigenze si usa
-[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md).
+non sono disponibili; per queste esigenze si usa
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md),
+che però elenca le cliques ed è praticabile solo su tabelle piccole
+(paragrafo 4). Le matrici sparse del pacchetto Matrix sono accettate
+dalla versione 1.9.0; con esse non sono disponibili `cut.off < 0`,
+`auto_tune` e `reduce_density`.
 
 ## 6. Verifiche nel pacchetto
 

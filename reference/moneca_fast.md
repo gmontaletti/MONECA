@@ -5,10 +5,15 @@ hierarchical clustering analysis on mobility tables. MONECA creates
 weighted networks from mobility data and uses cliques to identify
 discrete and nested clusters of positions with high internal mobility.
 
-An optimized version of the moneca algorithm with improved performance
-for large datasets. Implements various performance optimizations
-including vectorization and early stopping. Supports automatic margin
-detection and optional density reduction for large matrices.
+An optimized version of the moneca algorithm. Implements performance
+optimizations such as vectorization and early stopping, and supports
+automatic margin detection and optional density reduction. Like
+[`moneca`](https://gmontaletti.github.io/MONECA/reference/moneca.md), it
+enumerates the cliques of the thresholded network, so it is practical
+only on small or sparse tables; for dense mobility tables with more than
+a few dozen categories use
+[`moneca_fast2`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+(see the section "Scalability on dense tables").
 
 ## Usage
 
@@ -337,11 +342,12 @@ performance opt-ins for dense fixtures.
 
 **When to use:**
 
-- Any system - recommended for most use cases
+- Small tables, or sparse tables whose thresholded network has few
+  cliques
 
-- Small to large datasets
-
-- When you want explicit control over optimization parameters
+- When the options specific to this function are needed
+  (`max.clique.size`, `use_maximal_cliques`, `min.density`, `isolates`,
+  `progress`, `reduce_density`)
 
 ## Note
 
@@ -349,6 +355,39 @@ Setting `use.sparse = TRUE` (or passing a `dgCMatrix`, which triggers
 the sparse path automatically) requires the `Matrix` package to be
 installed; otherwise the function errors. The default dense path does
 not depend on `Matrix` at all.
+
+## Scalability on dense tables
+
+At each level `moneca_fast()`, like
+[`moneca`](https://gmontaletti.github.io/MONECA/reference/moneca.md),
+enumerates the cliques of the network of relative risks above `cut.off`.
+The number of cliques grows explosively with the density of that
+network, so on real, dense mobility tables memory and time run out well
+before the number of categories becomes large. Measured with moneca
+1.9.0 on the tables in `inst/extdata` (default parameters, memory capped
+at 32 GB):
+
+- 127 occupations (`profession_matrix_lombardia.rds`):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  and `moneca_fast()` exceed the cap after about 33 s;
+
+- 286 ATECO groups (`sector_matrix_lombardia.rds`): both exceed the cap
+  after about 50 s;
+
+- ATECO division by occupation
+  (`sector_profession_matrix_lombardia.rds`, 7,967 nodes):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  exceeds the cap already on the submatrix of the 50 largest nodes,
+  `moneca_fast(use.sparse = TRUE)` on the submatrix of the 100 largest
+  nodes and on the full matrix.
+
+[`moneca_fast2`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+reproduces the
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+segmentation without enumerating cliques and accepts sparse `Matrix`
+input. On the same tables it completes in milliseconds (286 ATECO
+groups) and in a few seconds with less than 0.5 GB on the sparse
+7,967-node matrix.
 
 ## References
 
@@ -371,6 +410,8 @@ for extracting memberships
 
 [`moneca`](https://gmontaletti.github.io/MONECA/reference/moneca.md) for
 the original implementation,
+[`moneca_fast2`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+for the clique-free implementation suited to dense tables,
 [`reduce_density`](https://gmontaletti.github.io/MONECA/reference/reduce_density.md)
 for density reduction details
 

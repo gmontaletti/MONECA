@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1054,8 +1054,10 @@ questi risultati:</p>
 <li>
 <code><a href="../reference/moneca.html">moneca()</a></code> con le impostazioni predefinite
 (<code>use_maximal_cliques = FALSE</code>, cioè con l’elenco completo
-delle cliques) supera 6 GB di memoria in pochi secondi e non
-termina;</li>
+delle cliques) supera 6 GB di memoria in pochi secondi e non termina; in
+una misura successiva, con moneca 1.9.0 e un limite di 32 GB,
+<code><a href="../reference/moneca.html">moneca()</a></code> e <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> superano il limite
+dopo circa 33 secondi;</li>
 <li>
 <code>moneca(use_maximal_cliques = TRUE)</code>, che elenca solo le
 cliques massimali, termina in circa 30 secondi e restituisce gli stessi
@@ -1064,6 +1066,44 @@ cliques massimali, termina in circa 30 secondi e restituisce gli stessi
 </ul>
 <p>Il motivo del costo è la densità della rete: al primo livello sono
 collegate 2.947 coppie di professioni su 8.001 (36,8%).</p>
+<div class="section level3">
+<h3 id="quale-funzione-usare-sulle-tabelle-reali">4.0 Quale funzione usare sulle tabelle reali<a class="anchor" aria-label="anchor" href="#quale-funzione-usare-sulle-tabelle-reali"></a>
+</h3>
+<p><code><a href="../reference/moneca.html">moneca()</a></code> e <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> elencano, a ogni
+livello, le cliques della rete dei pesi sopra la soglia. Il numero di
+cliques cresce in modo esplosivo con la densità della rete, e le tabelle
+di mobilità reali producono reti dense: le due funzioni sono quindi
+praticabili solo su tabelle piccole. Le misure fatte con moneca 1.9.0
+sulle tabelle in <code>inst/extdata</code> (impostazioni predefinite,
+limite di memoria di 32 GB) danno questi risultati:</p>
+<ul>
+<li>professioni (<code>profession_matrix_lombardia.rds</code>, 127
+categorie): <code><a href="../reference/moneca.html">moneca()</a></code> e <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> superano
+il limite dopo circa 33 secondi;</li>
+<li>gruppi ATECO (<code>sector_matrix_lombardia.rds</code>, 286
+categorie): <code><a href="../reference/moneca.html">moneca()</a></code> e <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> superano
+il limite dopo circa 50 secondi, mentre <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>
+termina in 16 millisecondi sulla matrice densa e in 43 millisecondi su
+quella sparsa, con circa 0,25 GB;</li>
+<li>divisione ATECO × professione
+(<code>sector_profession_matrix_lombardia.rds</code>, 7.967 categorie):
+<code><a href="../reference/moneca.html">moneca()</a></code> supera il limite già sulla sottomatrice delle 50
+categorie maggiori, <code>moneca_fast(use.sparse = TRUE)</code> su
+quella delle 100 maggiori e sulla matrice completa;
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segmenta la matrice completa in forma sparsa
+in circa 3 secondi con 0,39 GB.</li>
+</ul>
+<p>Per le tabelle reali con più di qualche decina di categorie si usa
+quindi <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>. Dalla versione 1.9.0 accetta anche
+una matrice sparsa del pacchetto Matrix (<code>dgCMatrix</code>), con
+memoria proporzionale al numero di celle non nulle; il codice seguente
+non è eseguito nella vignetta:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mx_grande</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>,</span>
+<span>                                 <span class="st">"sector_profession_matrix_lombardia.rds"</span>,</span>
+<span>                                 package <span class="op">=</span> <span class="st">"moneca"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">seg_grande</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moneca_fast2.html">moneca_fast2</a></span><span class="op">(</span><span class="va">mx_grande</span>, segment.levels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+</div>
 <div class="section level3">
 <h3 id="come-leggere-il-risultato">4.1 Come leggere il risultato<a class="anchor" aria-label="anchor" href="#come-leggere-il-risultato"></a>
 </h3>
@@ -1081,7 +1121,7 @@ con più membri e le unità rimaste da sole, più la riga dei totali.</li>
 </ul>
 <p>Il numero di unità può quindi superare il numero di gruppi elencati
 in <code>segment.list</code>.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">livelli</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Livello <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">seg</span><span class="op">$</span><span class="va">segment.list</span><span class="op">)</span>,</span>
 <span>  Unita <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">seg</span><span class="op">$</span><span class="va">mat.list</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">seg</span><span class="op">$</span><span class="va">segment.list</span><span class="op">)</span><span class="op">]</span>, <span class="va">nrow</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>,</span>
@@ -1145,7 +1185,7 @@ che non si sono unite ad altre.</p>
 <div class="section level3">
 <h3 id="dimensione-dei-gruppi">5.1 Dimensione dei gruppi<a class="anchor" aria-label="anchor" href="#dimensione-dei-gruppi"></a>
 </h3>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dim_gruppi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">seg</span><span class="op">$</span><span class="va">segment.list</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">seg</span><span class="op">$</span><span class="va">segment.list</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Livello <span class="op">=</span> <span class="va">k</span>, Gruppi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, Minimo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
@@ -1211,7 +1251,7 @@ funzione la costruisce con <code>small.cell.reduction = 5</code>): per
 questo non sono riportate. Nella rete usata da
 <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> ogni gruppo ha, per costruzione, tutte le
 coppie collegate.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/segment.quality.html">segment.quality</a></span><span class="op">(</span><span class="va">seg</span><span class="op">)</span></span>
 <span><span class="va">q2</span> <span class="op">&lt;-</span> <span class="va">q</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">q</span><span class="op">[[</span><span class="st">"2: Segment"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2: Segment"</span>, <span class="st">"2: Nodes"</span>,</span>
 <span>                                     <span class="st">"2: within.mobility"</span>,</span>
@@ -1225,7 +1265,7 @@ La tabella completa è nel paragrafo 6.1.</p>
 <div class="section level3">
 <h3 id="la-rete-al-livello-2">5.3 La rete al livello 2<a class="anchor" aria-label="anchor" href="#la-rete-al-livello-2"></a>
 </h3>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">p_rete</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_moneca_ggraph.html">plot_moneca_ggraph</a></span><span class="op">(</span><span class="va">seg</span>, level <span class="op">=</span> <span class="fl">2</span>, show_labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                             title <span class="op">=</span> <span class="st">"Professioni e gruppi al livello 2"</span><span class="op">)</span></span>
@@ -1260,7 +1300,7 @@ rimanda alle tabelle del paragrafo 6.</p>
 <div class="section level3">
 <h3 id="il-dendrogramma">5.4 Il dendrogramma<a class="anchor" aria-label="anchor" href="#il-dendrogramma"></a>
 </h3>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Copia del risultato con i nomi delle professioni abbreviati</span></span>
 <span><span class="va">seg_breve</span> <span class="op">&lt;-</span> <span class="va">seg</span></span>
 <span><span class="va">nomi_brevi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">abbrevia</span><span class="op">(</span><span class="va">professioni</span>, <span class="fl">40</span><span class="op">)</span>, <span class="st">"Total"</span><span class="op">)</span></span>
@@ -1320,7 +1360,7 @@ il rapporto osservati/attesi più alto rispetto al gruppo, come media
 delle due direzioni (dalla tabella aggregata
 <code>mat.list[[2]]</code>).</li>
 </ul>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="va">seg</span><span class="op">$</span><span class="va">mat.list</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">n_unita2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">m2</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span></span>
@@ -1373,7 +1413,7 @@ delle due direzioni (dalla tabella aggregata
 <span><span class="va">principali</span> <span class="op">&lt;-</span> <span class="va">indicatori</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_principali</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
 <p>Nel complesso, i primi 8 gruppi comprendono 57 professioni; la loro
 quota del volume totale di transizioni è 69,5%.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    Gruppo <span class="op">=</span> <span class="va">indicatori</span><span class="op">$</span><span class="va">gruppo</span>,</span>
@@ -1570,7 +1610,7 @@ quota del volume totale di transizioni è 69,5%.</p>
 <div class="section level3">
 <h3 id="dimensione-e-chiusura-dei-gruppi-principali">6.2 Dimensione e chiusura dei gruppi principali<a class="anchor" aria-label="anchor" href="#dimensione-e-chiusura-dei-gruppi-principali"></a>
 </h3>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">etichette</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">principali</span><span class="op">$</span><span class="va">gruppo</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">principali</span><span class="op">$</span><span class="va">gruppo</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">pannelli</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>gruppo <span class="op">=</span> <span class="va">etichette</span>, misura <span class="op">=</span> <span class="st">"Volume (migliaia di transizioni)"</span>,</span>
@@ -1609,7 +1649,7 @@ alla professione principale è 99,95% in G23 e 99,46% in G22.</p>
 <div class="section level3">
 <h3 id="relazioni-tra-i-gruppi-principali">6.3 Relazioni tra i gruppi principali<a class="anchor" aria-label="anchor" href="#relazioni-tra-i-gruppi-principali"></a>
 </h3>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sel</span> <span class="op">&lt;-</span> <span class="va">principali</span><span class="op">$</span><span class="va">k</span></span>
 <span><span class="va">mappa</span> <span class="op">&lt;-</span> <span class="va">oa2_media</span><span class="op">[</span><span class="va">sel</span>, <span class="va">sel</span><span class="op">]</span></span>
 <span><span class="va">mappa_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -1653,7 +1693,7 @@ gruppo con se stesso non è usato per formare la rete.</p>
 gruppo, con le transizioni in uscita e la quota di queste che resta nel
 gruppo (diagonale inclusa). La breve nota iniziale descrive la
 composizione riassumendo i nomi delle professioni in tabella.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">principali</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="va">principali</span><span class="op">[</span><span class="va">r</span>, <span class="op">]</span></span>
 <span>  <span class="va">i</span> <span class="op">&lt;-</span> <span class="va">s2</span><span class="op">[[</span><span class="va">g</span><span class="op">$</span><span class="va">k</span><span class="op">]</span><span class="op">]</span></span>
@@ -2263,8 +2303,12 @@ cercano i gruppi.</li>
 <strong>Opzioni non disponibili.</strong>
 <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> non supporta <code>max.clique.size</code>,
 <code>use.sparse</code>, <code>min.density</code>, <code>isolates</code>
-e <code>progress</code> di <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code>, né le matrici
-sparse; in questi casi si usa <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code>.</li>
+e <code>progress</code> di <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code>; in questi casi si
+usa <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code>, che però elenca le cliques ed è
+praticabile solo su tabelle piccole (sezione 4.0). Le matrici sparse del
+pacchetto Matrix sono accettate dalla versione 1.9.0; con esse non sono
+disponibili <code>cut.off &lt; 0</code>, <code>auto_tune</code> e
+<code>reduce_density</code>.</li>
 <li>
 <strong>Unità di analisi.</strong> I conteggi sono transizioni, non
 persone: chi cambia lavoro più spesso pesa di più. I gruppi descrivono

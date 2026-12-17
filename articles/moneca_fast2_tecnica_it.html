@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -412,8 +412,9 @@ formato.</p>
 <p>La sezione 6.1 di <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> controlla l’input prima
 di qualsiasi calcolo. <code>mx</code> deve essere una matrice numerica
 quadrata; un <code>data.frame</code> è convertito con
-<code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code>, una matrice sparsa del pacchetto Matrix è
-rifiutata. Gli argomenti numerici scalari passano per
+<code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code>, una matrice sparsa del pacchetto Matrix (dalla
+versione 1.9.0) seleziona il percorso sparso, che non è descritto in
+questo documento. Gli argomenti numerici scalari passano per
 <code>.mf2_check_number()</code>, quelli che ammettono
 <code>TRUE</code>, <code>FALSE</code> o <code>"auto"</code> per
 <code>.mf2_check_flag()</code>:</p>
@@ -998,7 +999,6 @@ del gruppo che l’arco eventualmente crea.</p>
 <code class="sourceCode R"><span><span class="fu">mostra</span><span class="op">(</span><span class="st">".mf2_merge"</span><span class="op">)</span></span>
 <span><span class="kw">function</span> <span class="op">(</span><span class="va">sorted_edges</span>, <span class="va">adj</span>, <span class="va">n</span><span class="op">)</span> </span>
 <span><span class="op">{</span></span>
-<span>    <span class="va">dense_adj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">is.matrix</a></span><span class="op">(</span><span class="va">adj</span><span class="op">)</span></span>
 <span>    <span class="va">n_edges</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sorted_edges</span><span class="op">)</span></span>
 <span>    <span class="va">edge_row</span> <span class="op">&lt;-</span> <span class="va">sorted_edges</span><span class="op">[</span>, <span class="fl">1L</span><span class="op">]</span></span>
 <span>    <span class="va">edge_col</span> <span class="op">&lt;-</span> <span class="va">sorted_edges</span><span class="op">[</span>, <span class="fl">2L</span><span class="op">]</span></span>
@@ -1023,13 +1023,7 @@ del gruppo che l’arco eventualmente crea.</p>
 <span>        <span class="va">nodes_b</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">gb</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> </span>
 <span>            <span class="va">b</span></span>
 <span>        <span class="kw">else</span> <span class="va">members</span><span class="op">[[</span><span class="va">gb</span><span class="op">]</span><span class="op">]</span></span>
-<span>        <span class="va">complete</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">dense_adj</span><span class="op">)</span> <span class="op">{</span></span>
-<span>            <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">adj</span><span class="op">[</span><span class="va">nodes_a</span>, <span class="va">nodes_b</span><span class="op">]</span><span class="op">)</span></span>
-<span>        <span class="op">}</span></span>
-<span>        <span class="kw">else</span> <span class="op">{</span></span>
-<span>            <span class="fu">adj</span><span class="op">(</span><span class="va">nodes_a</span>, <span class="va">nodes_b</span><span class="op">)</span></span>
-<span>        <span class="op">}</span></span>
-<span>        <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">complete</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">adj</span><span class="op">[</span><span class="va">nodes_a</span>, <span class="va">nodes_b</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>            <span class="kw">next</span></span>
 <span>        <span class="op">}</span></span>
 <span>        <span class="va">size_a</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">ga</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> </span>
@@ -1516,11 +1510,7 @@ sopprime:</p>
 <span>    <span class="op">}</span></span>
 <span>    <span class="va">membership</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="va">group</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nlevels.html" class="external-link">nlevels</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="va">lev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span></span>
-<span>    <span class="va">cliques</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span><span class="st">"list"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">lev</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">lev</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>        <span class="va">cliques</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">membership</span> <span class="op">==</span> <span class="va">lev</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
-<span>    <span class="op">}</span></span>
+<span>    <span class="va">cliques</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span>, <span class="va">membership</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>membership <span class="op">=</span> <span class="va">membership</span>, cliques <span class="op">=</span> <span class="va">cliques</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu">mostra</span><span class="op">(</span><span class="st">".mf2_find_segments"</span><span class="op">)</span></span>
@@ -1537,13 +1527,13 @@ sopprime:</p>
 <span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sorted_edges</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>        <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>membership <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span>, cliques <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
-<span>    <span class="va">adj</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">is_sparse</span><span class="op">)</span> <span class="op">{</span></span>
-<span>        <span class="fu">.mf2_is_complete_sparse</span><span class="op">(</span><span class="fu">.mf2_neighbors_sparse</span><span class="op">(</span><span class="va">w</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">group</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">is_sparse</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="fu">.mf2_merge_sparse_cpp</span><span class="op">(</span><span class="va">sorted_edges</span><span class="op">[</span>, <span class="fl">1L</span><span class="op">]</span>, <span class="va">sorted_edges</span><span class="op">[</span>, <span class="fl">2L</span><span class="op">]</span>, <span class="va">n</span>, </span>
+<span>            <span class="va">w</span><span class="op">@</span><span class="va">p</span>, <span class="va">w</span><span class="op">@</span><span class="va">i</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
 <span>    <span class="kw">else</span> <span class="op">{</span></span>
-<span>        <span class="fu">.mf2_adjacency</span><span class="op">(</span><span class="va">w</span><span class="op">)</span></span>
+<span>        <span class="fu">.mf2_merge</span><span class="op">(</span><span class="va">sorted_edges</span>, <span class="fu">.mf2_adjacency</span><span class="op">(</span><span class="va">w</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
-<span>    <span class="va">group</span> <span class="op">&lt;-</span> <span class="fu">.mf2_merge</span><span class="op">(</span><span class="va">sorted_edges</span>, <span class="va">adj</span>, <span class="va">n</span><span class="op">)</span></span>
 <span>    <span class="fu">.mf2_finalize</span><span class="op">(</span><span class="va">group</span>, <span class="va">w</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>I nodi rimasti liberi ricevono identificativi successivi al massimo
@@ -1861,29 +1851,54 @@ ogni livello.</p>
 <tr class="odd">
 <td align="right">10</td>
 <td align="right">35</td>
-<td align="right">0.210</td>
+<td align="right">0.336</td>
 <td align="right">0.001</td>
 </tr>
 <tr class="even">
 <td align="right">30</td>
 <td align="right">119</td>
-<td align="right">0.249</td>
+<td align="right">0.361</td>
 <td align="right">0.001</td>
 </tr>
 <tr class="odd">
 <td align="right">60</td>
 <td align="right">313</td>
-<td align="right">0.462</td>
+<td align="right">0.563</td>
 <td align="right">0.002</td>
 </tr>
 <tr class="even">
 <td align="right">100</td>
 <td align="right">943</td>
-<td align="right">2.419</td>
+<td align="right">2.642</td>
 <td align="right">0.002</td>
 </tr>
 </tbody>
 </table>
+<p>Sulle tabelle reali la rete è molto più densa e l’elenco delle
+cliques diventa impraticabile già con poche decine di categorie. Le
+misure fatte con moneca 1.9.0 sulle tabelle in <code>inst/extdata</code>
+(impostazioni predefinite, limite di memoria di 32 GB) danno questi
+risultati:</p>
+<ul>
+<li>professioni (127 categorie): <code><a href="../reference/moneca.html">moneca()</a></code> e
+<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> superano il limite dopo circa 33
+secondi;</li>
+<li>gruppi ATECO (286 categorie): <code><a href="../reference/moneca.html">moneca()</a></code> e
+<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> superano il limite dopo circa 50 secondi;
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> termina in 16 millisecondi sulla matrice
+densa e in 43 millisecondi su quella sparsa, con circa 0,25 GB;</li>
+<li>divisione ATECO × professione (7.967 categorie):
+<code><a href="../reference/moneca.html">moneca()</a></code> supera il limite già sulla sottomatrice delle 50
+categorie maggiori, <code>moneca_fast(use.sparse = TRUE)</code> su
+quella delle 100 maggiori e sulla matrice completa;
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segmenta la matrice completa in circa 3
+secondi, con 0,39 GB in forma sparsa e 2,1 GB in forma densa.</li>
+</ul>
+<p>Il costo di <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> è proporzionale al numero di
+test di fusione, quello di <code><a href="../reference/moneca.html">moneca()</a></code> e
+<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> al numero di cliques: sulle tabelle reali con
+più di qualche decina di categorie solo <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> è
+praticabile.</p>
 </div>
 <div class="section level2">
 <h2 id="parità-e-opzioni">5. Parità e opzioni<a class="anchor" aria-label="anchor" href="#parit%C3%A0-e-opzioni"></a>
@@ -1969,9 +1984,12 @@ stesso seme, salvo <code>tune_method = "performance"</code>
 </table>
 <p>Gli argomenti <code>max.clique.size</code>, <code>use.sparse</code>,
 <code>min.density</code>, <code>isolates</code> e <code>progress</code>
-di <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> non sono disponibili e le matrici sparse
-sono rifiutate; per queste esigenze si usa
-<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code>.</p>
+di <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> non sono disponibili; per queste esigenze
+si usa <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code>, che però elenca le cliques ed è
+praticabile solo su tabelle piccole (paragrafo 4). Le matrici sparse del
+pacchetto Matrix sono accettate dalla versione 1.9.0; con esse non sono
+disponibili <code>cut.off &lt; 0</code>, <code>auto_tune</code> e
+<code>reduce_density</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="verifiche-nel-pacchetto">6. Verifiche nel pacchetto<a class="anchor" aria-label="anchor" href="#verifiche-nel-pacchetto"></a>

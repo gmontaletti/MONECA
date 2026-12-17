@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,18 @@
       <small>Source: <a href="https://github.com/gmontaletti/MONECA/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.1" id="moneca-191">moneca 1.9.1<a class="anchor" aria-label="anchor" href="#moneca-191"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-9-1">Performance<a class="anchor" aria-label="anchor" href="#performance-1-9-1"></a></h3>
+<ul><li>The merge loop of <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> on sparse input now runs in compiled code (Rcpp). On the 7,967-node ATECO × occupation matrix shipped in <code>inst/extdata</code> the run time falls from about 2.8 s to about 0.6 s. The segments are unchanged. The package now contains compiled code and requires a C++ compiler when installed from source.</li>
+<li>The final relabelling step of each level of <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> no longer scans the membership once per segment.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-9-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-9-1"></a></h3>
+<ul><li>README, vignettes and the help page of <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> describe the limits of <code><a href="../reference/moneca.html">moneca()</a></code> and <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> on real mobility tables. Both enumerate cliques: with default parameters they exceed 32 GB of memory on the 127-occupation and 286-sector tables shipped in <code>inst/extdata</code>. For these tables <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> is the recommended function. Statements that <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> rejects sparse matrices have been removed.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9.0" id="moneca-190">moneca 1.9.0<a class="anchor" aria-label="anchor" href="#moneca-190"></a></h2>
 <div class="section level3">

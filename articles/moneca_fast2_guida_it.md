@@ -652,7 +652,12 @@ computer portatile, danno questi risultati:
 - [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
   con le impostazioni predefinite (`use_maximal_cliques = FALSE`, cioè
   con l’elenco completo delle cliques) supera 6 GB di memoria in pochi
-  secondi e non termina;
+  secondi e non termina; in una misura successiva, con moneca 1.9.0 e un
+  limite di 32 GB,
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  e
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+  superano il limite dopo circa 33 secondi;
 - `moneca(use_maximal_cliques = TRUE)`, che elenca solo le cliques
   massimali, termina in circa 30 secondi e restituisce gli stessi
   `segment.list` e `mat.list` di
@@ -660,6 +665,55 @@ computer portatile, danno questi risultati:
 
 Il motivo del costo è la densità della rete: al primo livello sono
 collegate 2.947 coppie di professioni su 8.001 (36,8%).
+
+### 4.0 Quale funzione usare sulle tabelle reali
+
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md) e
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+elencano, a ogni livello, le cliques della rete dei pesi sopra la
+soglia. Il numero di cliques cresce in modo esplosivo con la densità
+della rete, e le tabelle di mobilità reali producono reti dense: le due
+funzioni sono quindi praticabili solo su tabelle piccole. Le misure
+fatte con moneca 1.9.0 sulle tabelle in `inst/extdata` (impostazioni
+predefinite, limite di memoria di 32 GB) danno questi risultati:
+
+- professioni (`profession_matrix_lombardia.rds`, 127 categorie):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  e
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+  superano il limite dopo circa 33 secondi;
+- gruppi ATECO (`sector_matrix_lombardia.rds`, 286 categorie):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  e
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+  superano il limite dopo circa 50 secondi, mentre
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  termina in 16 millisecondi sulla matrice densa e in 43 millisecondi su
+  quella sparsa, con circa 0,25 GB;
+- divisione ATECO × professione
+  (`sector_profession_matrix_lombardia.rds`, 7.967 categorie):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  supera il limite già sulla sottomatrice delle 50 categorie maggiori,
+  `moneca_fast(use.sparse = TRUE)` su quella delle 100 maggiori e sulla
+  matrice completa;
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  segmenta la matrice completa in forma sparsa in circa 3 secondi con
+  0,39 GB.
+
+Per le tabelle reali con più di qualche decina di categorie si usa
+quindi
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md).
+Dalla versione 1.9.0 accetta anche una matrice sparsa del pacchetto
+Matrix (`dgCMatrix`), con memoria proporzionale al numero di celle non
+nulle; il codice seguente non è eseguito nella vignetta:
+
+``` r
+
+mx_grande <- readRDS(system.file("extdata",
+                                 "sector_profession_matrix_lombardia.rds",
+                                 package = "moneca"))
+seg_grande <- moneca_fast2(mx_grande, segment.levels = 3)
+```
 
 ### 4.1 Come leggere il risultato
 
@@ -1302,9 +1356,13 @@ servizi… (rapporto 1,30) e Personale non qualificato nei servizi…
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
   non supporta `max.clique.size`, `use.sparse`, `min.density`,
   `isolates` e `progress` di
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md);
+  in questi casi si usa
   [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md),
-  né le matrici sparse; in questi casi si usa
-  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md).
+  che però elenca le cliques ed è praticabile solo su tabelle piccole
+  (sezione 4.0). Le matrici sparse del pacchetto Matrix sono accettate
+  dalla versione 1.9.0; con esse non sono disponibili `cut.off < 0`,
+  `auto_tune` e `reduce_density`.
 - **Unità di analisi.** I conteggi sono transizioni, non persone: chi
   cambia lavoro più spesso pesa di più. I gruppi descrivono quindi i
   percorsi più frequenti tra professioni, non la composizione della

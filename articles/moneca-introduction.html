@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1777,23 +1777,61 @@ properties</li>
 <h2 id="advanced-features">Advanced Features<a class="anchor" aria-label="anchor" href="#advanced-features"></a>
 </h2>
 <div class="section level3">
-<h3 id="fast-implementation-with-moneca_fast">Fast Implementation with moneca_fast()<a class="anchor" aria-label="anchor" href="#fast-implementation-with-moneca_fast"></a>
+<h3 id="fast-implementations-moneca_fast-and-moneca_fast2">Fast Implementations: moneca_fast() and moneca_fast2()<a class="anchor" aria-label="anchor" href="#fast-implementations-moneca_fast-and-moneca_fast2"></a>
 </h3>
-<p>For large datasets or when computational speed is important, moneca
-provides a fast implementation that produces identical results to the
-standard algorithm:</p>
+<p><code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> is an optimized version of the
+clique-based algorithm. With default parameters and
+<code>reduce_density = FALSE</code> it produces the same segmentation as
+<code><a href="../reference/moneca.html">moneca()</a></code>:</p>
 <div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Standard implementation</span></span>
 <span><span class="va">seg_standard</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moneca.html">moneca</a></span><span class="op">(</span><span class="va">basic_data</span>, segment.levels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Fast implementation (identical results)</span></span>
-<span><span class="va">seg_fast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moneca_fast.html">moneca_fast</a></span><span class="op">(</span><span class="va">basic_data</span>, segment.levels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co"># Optimized clique-based implementation</span></span>
+<span><span class="va">seg_fast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moneca_fast.html">moneca_fast</a></span><span class="op">(</span><span class="va">basic_data</span>, segment.levels <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>                        reduce_density <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Both produce the same clustering</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">seg_standard</span><span class="op">$</span><span class="va">segment.list</span>, <span class="va">seg_fast</span><span class="op">$</span><span class="va">segment.list</span><span class="op">)</span></span></code></pre></div>
-<p>The <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> function uses optimized algorithms
-while maintaining full compatibility with all visualization and analysis
-functions.</p>
+<p><code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> reproduces the <code><a href="../reference/moneca.html">moneca()</a></code>
+segmentation without enumerating cliques. It accepts dense matrices and,
+since version 1.9.0, sparse <code>Matrix</code> input
+(<code>dgCMatrix</code>). All three functions return objects that work
+with the visualization and analysis functions of the package.</p>
+<div class="section level4">
+<h4 id="scalability-on-real-mobility-tables">Scalability on real mobility tables<a class="anchor" aria-label="anchor" href="#scalability-on-real-mobility-tables"></a>
+</h4>
+<p><code><a href="../reference/moneca.html">moneca()</a></code> and <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> enumerate, at
+each level, the cliques of the network of relative risks above
+<code>cut.off</code>. On real mobility tables this network is dense and
+the number of cliques grows explosively with its density, so both
+functions are practical only on small tables. Measured with moneca 1.9.0
+on the tables shipped in <code>inst/extdata</code> (default parameters,
+<code>segment.levels = 3</code>, <code>cut.off = 1</code>, memory capped
+at 32 GB):</p>
+<ul>
+<li>127 occupations (<code>profession_matrix_lombardia.rds</code>):
+<code><a href="../reference/moneca.html">moneca()</a></code> and <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> exceed the cap
+after about 33 s;</li>
+<li>286 ATECO groups (<code>sector_matrix_lombardia.rds</code>): both
+exceed the cap after about 50 s, while <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>
+completes in 16 ms (dense) or 43 ms (sparse) with about 0.25 GB;</li>
+<li>ATECO division by occupation
+(<code>sector_profession_matrix_lombardia.rds</code>, 7,967 nodes):
+<code><a href="../reference/moneca.html">moneca()</a></code> exceeds the cap already on the submatrix of the 50
+largest nodes, <code>moneca_fast(use.sparse = TRUE)</code> on the
+submatrix of the 100 largest nodes and on the full matrix;
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segments the full sparse matrix in about 3 s
+with 0.39 GB.</li>
+</ul>
+<p>For real, dense tables beyond a few dozen categories use
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>. The code below is not evaluated in this
+vignette:</p>
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"sector_profession_matrix_lombardia.rds"</span>,</span>
+<span>                          package <span class="op">=</span> <span class="st">"moneca"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">seg_big</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moneca_fast2.html">moneca_fast2</a></span><span class="op">(</span><span class="va">mx</span>, segment.levels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level3">
 <h3 id="directed-clustering-with-symmetric_method">Directed Clustering with <code>symmetric_method</code><a class="anchor" aria-label="anchor" href="#directed-clustering-with-symmetric_method"></a>
@@ -1819,7 +1857,7 @@ must be individually strong for the pair to enter the network. This
 down-weights one-way bridges and produces tighter clusters on matrices
 with strong directional asymmetry.</li>
 </ul>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Default behavior (sum symmetrization)</span></span>
 <span><span class="va">seg_sum</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moneca_fast.html">moneca_fast</a></span><span class="op">(</span><span class="va">basic_data</span>, segment.levels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span></span>
@@ -1827,7 +1865,7 @@ with strong directional asymmetry.</li>
 <span><span class="va">seg_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moneca_fast.html">moneca_fast</a></span><span class="op">(</span><span class="va">basic_data</span>, segment.levels <span class="op">=</span> <span class="fl">3</span>, symmetric_method <span class="op">=</span> <span class="st">"min"</span><span class="op">)</span></span></code></pre></div>
 <p>After clustering, you can diagnose directional asymmetry within
 segments using <code><a href="../reference/compute_asymmetry_scores.html">compute_asymmetry_scores()</a></code>:</p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_asymmetry_scores.html">compute_asymmetry_scores</a></span><span class="op">(</span><span class="va">seg_min</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">scores</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -1836,7 +1874,7 @@ segments using <code><a href="../reference/compute_asymmetry_scores.html">comput
 </h3>
 <p>The package includes auto-tuning capabilities to automatically
 optimize the <code>small.cell.reduction</code> parameter:</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Auto-tune using stability method (recommended)</span></span>
 <span><span class="va">seg_tuned</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moneca.html">moneca</a></span><span class="op">(</span></span>
 <span>  <span class="va">basic_data</span>,</span>
@@ -1856,11 +1894,14 @@ Advanced users can explore different tuning methods through the
 </h3>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Large matrices</strong> (&gt;50x50) may require increased
-computation time</li>
+<strong>Dense real tables</strong>: <code><a href="../reference/moneca.html">moneca()</a></code> and
+<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> enumerate cliques and can exhaust memory
+already at 50-130 categories; use <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>
+</li>
 <li>
-<strong>Use moneca_fast()</strong> for improved performance on large
-datasets</li>
+<strong>Large classifications</strong>: pass a sparse
+<code>Matrix</code> to <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> to keep memory
+proportional to the number of non-zero cells</li>
 <li>
 <strong>Memory usage</strong> grows with number of levels and matrix
 size</li>
@@ -1902,7 +1943,7 @@ documentation</li>
 <li>Check the package website for updates and examples</li>
 <li>Report issues on the GitHub repository</li>
 </ul>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Session information for reproducibility</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
@@ -1926,7 +1967,7 @@ documentation</li>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices datasets  utils     methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] moneca_1.9.0</span></span>
+<span><span class="co">#&gt; [1] moneca_1.9.1</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] viridis_0.6.5      sass_0.5.0         generics_0.1.4     tidyr_1.3.2       </span></span>

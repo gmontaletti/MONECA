@@ -1716,28 +1716,75 @@ plot_moneca_ggraph(seg,
 
 ## Advanced Features
 
-### Fast Implementation with moneca_fast()
+### Fast Implementations: moneca_fast() and moneca_fast2()
 
-For large datasets or when computational speed is important, moneca
-provides a fast implementation that produces identical results to the
-standard algorithm:
+[`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+is an optimized version of the clique-based algorithm. With default
+parameters and `reduce_density = FALSE` it produces the same
+segmentation as
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md):
 
 ``` r
 
 # Standard implementation
 seg_standard <- moneca(basic_data, segment.levels = 3)
 
-# Fast implementation (identical results)
-seg_fast <- moneca_fast(basic_data, segment.levels = 3)
+# Optimized clique-based implementation
+seg_fast <- moneca_fast(basic_data, segment.levels = 3,
+                        reduce_density = FALSE)
 
 # Both produce the same clustering
 identical(seg_standard$segment.list, seg_fast$segment.list)
 ```
 
-The
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+reproduces the
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+segmentation without enumerating cliques. It accepts dense matrices and,
+since version 1.9.0, sparse `Matrix` input (`dgCMatrix`). All three
+functions return objects that work with the visualization and analysis
+functions of the package.
+
+#### Scalability on real mobility tables
+
+[`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+and
 [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
-function uses optimized algorithms while maintaining full compatibility
-with all visualization and analysis functions.
+enumerate, at each level, the cliques of the network of relative risks
+above `cut.off`. On real mobility tables this network is dense and the
+number of cliques grows explosively with its density, so both functions
+are practical only on small tables. Measured with moneca 1.9.0 on the
+tables shipped in `inst/extdata` (default parameters,
+`segment.levels = 3`, `cut.off = 1`, memory capped at 32 GB):
+
+- 127 occupations (`profession_matrix_lombardia.rds`):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  and
+  [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+  exceed the cap after about 33 s;
+- 286 ATECO groups (`sector_matrix_lombardia.rds`): both exceed the cap
+  after about 50 s, while
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  completes in 16 ms (dense) or 43 ms (sparse) with about 0.25 GB;
+- ATECO division by occupation
+  (`sector_profession_matrix_lombardia.rds`, 7,967 nodes):
+  [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+  exceeds the cap already on the submatrix of the 50 largest nodes,
+  `moneca_fast(use.sparse = TRUE)` on the submatrix of the 100 largest
+  nodes and on the full matrix;
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  segments the full sparse matrix in about 3 s with 0.39 GB.
+
+For real, dense tables beyond a few dozen categories use
+[`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md).
+The code below is not evaluated in this vignette:
+
+``` r
+
+mx <- readRDS(system.file("extdata", "sector_profession_matrix_lombardia.rds",
+                          package = "moneca"))
+seg_big <- moneca_fast2(mx, segment.levels = 3)
+```
 
 ### Directed Clustering with `symmetric_method`
 
@@ -1807,8 +1854,16 @@ function.
 
 ### Performance Considerations
 
-1.  **Large matrices** (\>50x50) may require increased computation time
-2.  **Use moneca_fast()** for improved performance on large datasets
+1.  **Dense real tables**:
+    [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
+    and
+    [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
+    enumerate cliques and can exhaust memory already at 50-130
+    categories; use
+    [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+2.  **Large classifications**: pass a sparse `Matrix` to
+    [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+    to keep memory proportional to the number of non-zero cells
 3.  **Memory usage** grows with number of levels and matrix size
 4.  **Auto-tuning adds overhead**: Consider using manual parameters if
     speed is critical
@@ -1863,7 +1918,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices datasets  utils     methods   base     
 #> 
 #> other attached packages:
-#> [1] moneca_1.9.0
+#> [1] moneca_1.9.1
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] viridis_0.6.5      sass_0.5.0         generics_0.1.4     tidyr_1.3.2       
