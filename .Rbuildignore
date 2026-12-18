@@ -8,3 +8,8 @@
 ^docs$
 ^pkgdown$
 ^data-raw$
+^\.github$
+^\.claude$
+^CLAUDE\.md$
+^graphify-out$
+^reference$
