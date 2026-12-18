@@ -1,5 +1,7 @@
 # moneca: Mobility Network Clustering Analysis
 
+[![R-CMD-check](https://github.com/gmontaletti/MONECA/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/gmontaletti/MONECA/actions/workflows/R-CMD-check.yaml)
+
 **Author: Giampaolo Montaletti**  
 ORCID: <https://orcid.org/0009-0002-5327-1122>  
 Email: <giampaolo.montaletti@gmail.com>  
