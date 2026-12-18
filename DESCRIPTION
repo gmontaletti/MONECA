@@ -52,7 +52,10 @@ Suggests:
   ggforce (>= 0.3.0),
   irlba (>= 2.3.0),
   RcppML (>= 0.3.0),
-  packcircles (>= 0.3.0)
+  packcircles (>= 0.3.0),
+  data.table,
+  doParallel,
+  foreach
 License: GPL-3
 Date: 2026-12-17
 RoxygenNote: 7.3.3

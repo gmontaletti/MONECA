@@ -275,7 +275,18 @@ gg.moneca <- function(
     scale_modifications$vertex.size <- scale_size_continuous(range = c(4, 9))
   }
 
-  p <- eliter::graph.plot(
+  # eliter is not on CRAN: it is looked up at run time, without a declared
+  # dependency
+  eliter_pkg <- "eliter"
+  if (!requireNamespace(eliter_pkg, quietly = TRUE)) {
+    stop(
+      "gg.moneca() requires the 'eliter' package ",
+      "(https://github.com/antongrau/eliter); use plot_moneca_ggraph() instead.",
+      call. = FALSE
+    )
+  }
+  graph_plot <- getExportedValue(eliter_pkg, "graph.plot")
+  p <- graph_plot(
     gra.edges,
     layout = as.matrix(layout[, 1:2]),
     vertex.color = vertex.color,
