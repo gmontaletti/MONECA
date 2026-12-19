@@ -25,9 +25,28 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// mf2_weights_sparse_cpp
+Rcpp::List mf2_weights_sparse_cpp(Rcpp::IntegerVector p, Rcpp::IntegerVector i, Rcpp::NumericVector x, int n, double total_mobility, double cut_off, double small_cell_reduction, bool sym_min);
+RcppExport SEXP _moneca_mf2_weights_sparse_cpp(SEXP pSEXP, SEXP iSEXP, SEXP xSEXP, SEXP nSEXP, SEXP total_mobilitySEXP, SEXP cut_offSEXP, SEXP small_cell_reductionSEXP, SEXP sym_minSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type p(pSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i(iSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< double >::type total_mobility(total_mobilitySEXP);
+    Rcpp::traits::input_parameter< double >::type cut_off(cut_offSEXP);
+    Rcpp::traits::input_parameter< double >::type small_cell_reduction(small_cell_reductionSEXP);
+    Rcpp::traits::input_parameter< bool >::type sym_min(sym_minSEXP);
+    rcpp_result_gen = Rcpp::wrap(mf2_weights_sparse_cpp(p, i, x, n, total_mobility, cut_off, small_cell_reduction, sym_min));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_moneca_mf2_merge_sparse_cpp", (DL_FUNC) &_moneca_mf2_merge_sparse_cpp, 5},
+    {"_moneca_mf2_weights_sparse_cpp", (DL_FUNC) &_moneca_mf2_weights_sparse_cpp, 8},
     {NULL, NULL, 0}
 };
 

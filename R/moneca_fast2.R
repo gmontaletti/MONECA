@@ -524,10 +524,11 @@ weight_matrix_nogc <- function(
 #'
 #' \strong{Sparse input.} When \code{mx} is a \code{sparseMatrix} the
 #' computation never builds a dense matrix of the size of \code{mx}: the
-#' relative risks are computed on the non-zero cells only, the merge loop runs
-#' in compiled code (C++, via Rcpp) and tests adjacency directly on the column
-#' structure of the sparse weight matrix, and the levels are aggregated with
-#' sparse products. Memory therefore grows with the number of non-zero cells,
+#' relative risks are computed on the non-zero cells only, the weight matrix
+#' and the merge loop are computed in compiled code (C++, via Rcpp) on the
+#' column structure of the sparse matrices (the weights in one pass, the merge
+#' loop testing adjacency directly on the structure of the weight matrix), and
+#' the levels are aggregated with sparse products. Memory therefore grows with the number of non-zero cells,
 #' not with the square of the number of categories. The segments are the same as those returned for
 #' \code{as.matrix(mx)}, and \code{mat.list} holds the same values as
 #' \code{dgCMatrix} objects. The options that rely on dense computations are
@@ -829,23 +830,53 @@ moneca_fast2 <- function(
 # Weight matrix of one level on sparse input: relative risks on the non-zero
 # cells only, symmetrized with "sum" or "min", values below cut.off and the
 # diagonal dropped. Absent entries play the role of the NA cells of the dense
-# weight matrix.
+# weight matrix. The computation is one pass over the column structure in
+# compiled code, .mf2_weights_sparse_cpp() (src/mf2_weights.cpp), and returns
+# the same dgCMatrix as weight_matrix_sparse() (R/sparse_helpers.R).
+# total.mobility is summed here as in weight_matrix_sparse(), so that the
+# value is the same by construction.
 .mf2_level_weights_sparse <- function(
   mx,
   cut.off,
   small.cell.reduction,
   symmetric_method
 ) {
-  w <- weight_matrix_sparse(
-    mx,
-    cut.off = cut.off,
-    symmetric_method = symmetric_method,
-    small.cell.reduction = small.cell.reduction
-  )
-  if (!inherits(w, "dgCMatrix")) {
-    w <- as(as(w, "generalMatrix"), "CsparseMatrix")
+  if (!identical(symmetric_method, "sum") && !identical(symmetric_method, "min")) {
+    stop(
+      "symmetric_method must be 'sum' or 'min', got: '",
+      symmetric_method,
+      "'"
+    )
   }
-  w
+  if (!inherits(mx, "dgCMatrix")) {
+    mx <- as(as(as(mx, "CsparseMatrix"), "generalMatrix"), "dMatrix")
+  }
+  l <- nrow(mx)
+  if (l < 2L) {
+    stop("Matrix must have at least 2 rows and columns")
+  }
+  if (l != ncol(mx)) {
+    stop("Matrix must be square (same number of rows and columns)")
+  }
+  total.mobility <- as.numeric(sum(mx[-l, -l, drop = FALSE]))
+  w <- .mf2_weights_sparse_cpp(
+    mx@p,
+    mx@i,
+    mx@x,
+    l,
+    total.mobility,
+    as.numeric(cut.off),
+    as.numeric(small.cell.reduction),
+    identical(symmetric_method, "min")
+  )
+  new(
+    "dgCMatrix",
+    i = w$i,
+    p = w$p,
+    x = w$x,
+    Dim = c(l - 1L, l - 1L),
+    Dimnames = list(rownames(mx)[-l], colnames(mx)[-l])
+  )
 }
 
 # Sparse counterpart of .mf2_sorted_edges(): the triplets of the dgCMatrix are

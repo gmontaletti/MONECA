@@ -341,3 +341,170 @@ test_that("the compiled merge loop rejects malformed input", {
     "length n \\+ 1"
   )
 })
+
+# 7. Compiled weight matrix -----
+
+# The C++ weights of the sparse path against weight_matrix_sparse(), which
+# stays the R reference. Both run on the same machine on the same input, so
+# the comparison is exact: slots i, p, x, Dim and Dimnames.
+
+sparse_input <- function(mx) {
+  Matrix::drop0(methods::as(
+    methods::as(methods::as(mx, "CsparseMatrix"), "generalMatrix"),
+    "dMatrix"
+  ))
+}
+
+expect_weights_identical <- function(mx, cut.off, scr, method, info = NULL) {
+  mx <- sparse_input(mx)
+  new_w <- moneca:::.mf2_level_weights_sparse(
+    mx,
+    cut.off = cut.off,
+    small.cell.reduction = scr,
+    symmetric_method = method
+  )
+  ref <- moneca:::weight_matrix_sparse(
+    mx,
+    cut.off = cut.off,
+    symmetric_method = method,
+    small.cell.reduction = scr
+  )
+  ref <- methods::as(methods::as(ref, "generalMatrix"), "CsparseMatrix")
+  label <- paste(info, method, "cut.off", cut.off, "scr", scr)
+  expect_s4_class(new_w, "dgCMatrix")
+  expect_identical(new_w@i, ref@i, info = paste(label, "- i"))
+  expect_identical(new_w@p, ref@p, info = paste(label, "- p"))
+  expect_identical(new_w@x, ref@x, info = paste(label, "- x"))
+  expect_identical(new_w@Dim, ref@Dim, info = paste(label, "- Dim"))
+  expect_identical(
+    new_w@Dimnames,
+    ref@Dimnames,
+    info = paste(label, "- Dimnames")
+  )
+}
+
+expect_weights_grid <- function(mx, scr = c(0, 5), info = NULL) {
+  for (method in c("sum", "min")) {
+    for (cut.off in c(0, 1, 2)) {
+      for (s in scr) {
+        expect_weights_identical(mx, cut.off, s, method, info = info)
+      }
+    }
+  }
+}
+
+# Random core with zero cells, zero rows and zero columns
+random_mobility <- function(seed) {
+  set.seed(seed)
+  n <- sample(3:30, 1)
+  core <- matrix(stats::rpois(n * n, stats::runif(1, 0.5, 20)), n, n)
+  core[stats::runif(n * n) < stats::runif(1, 0, 0.8)] <- 0
+  diag(core) <- diag(core) + stats::rpois(n, 30)
+  if (n > 4 && stats::runif(1) < 0.5) {
+    core[sample.int(n, 1), ] <- 0
+  }
+  if (n > 4 && stats::runif(1) < 0.5) {
+    core[, sample.int(n, 1)] <- 0
+  }
+  add_test_margins(core, paste0("k", seq_len(n)))
+}
+
+test_that("compiled weights equal weight_matrix_sparse() on synthetic data", {
+  skip_if_not_installed("Matrix")
+  expect_weights_grid(get_test_data("small"), info = "small")
+  expect_weights_grid(get_test_data("medium"), info = "medium")
+  expect_weights_grid(get_sparse_test_data(), scr = c(0, 2), info = "sparse")
+  expect_weights_grid(get_dense_test_data(), info = "dense")
+  expect_weights_grid(add_test_margins(banded_core()), info = "banded")
+})
+
+test_that("compiled weights equal weight_matrix_sparse() on random matrices", {
+  skip_if_not_installed("Matrix")
+  for (seed in 1:60) {
+    expect_weights_grid(
+      random_mobility(seed),
+      scr = c(0, 3),
+      info = paste("seed", seed)
+    )
+  }
+})
+
+test_that("compiled weights handle zero margins, zero total and Inf", {
+  skip_if_not_installed("Matrix")
+  # Zero row margin: reciprocals 0/0 are dropped
+  core <- banded_core(10)
+  core[4, ] <- 0
+  core[c(2, 6, 9), 4] <- 40
+  expect_weights_grid(add_test_margins(core), info = "zero margin")
+
+  # Zero grand total: empty weight matrix
+  mx <- add_test_margins(banded_core(6))
+  mx[7, 7] <- 0
+  expect_weights_grid(mx, info = "zero total")
+  w <- moneca:::.mf2_level_weights_sparse(sparse_input(mx), 1, 0, "sum")
+  expect_identical(length(w@x), 0L)
+  expect_identical(dim(w), c(6L, 6L))
+
+  # No cell above the cut-off: empty weight matrix
+  mx <- add_test_margins(banded_core(6))
+  for (method in c("sum", "min")) {
+    expect_weights_identical(mx, 1e9, 0, method, info = "high cut-off")
+  }
+
+  # Margin set to zero while the row has flows: relative risks are Inf
+  mx <- add_test_margins(banded_core(8))
+  mx[3, 9] <- 0
+  mx[9, 5] <- 0
+  expect_weights_grid(mx, info = "Inf")
+  w <- moneca:::.mf2_level_weights_sparse(sparse_input(mx), 1, 0, "sum")
+  expect_true(any(is.infinite(w@x)))
+
+  # Without dimnames
+  mx <- unname(add_test_margins(banded_core(7)))
+  expect_weights_grid(mx, info = "no dimnames")
+})
+
+test_that("compiled weights equal weight_matrix_sparse() on every level", {
+  skip_if_not_installed("Matrix")
+  path <- system.file("extdata", "sector_matrix_lombardia.rds",
+    package = "moneca"
+  )
+  skip_if(path == "")
+  mx <- sparse_input(readRDS(path))
+  for (method in c("sum", "min")) {
+    seg <- moneca_fast2(mx, symmetric_method = method)
+    for (k in seq_along(seg$mat.list)) {
+      expect_weights_identical(
+        seg$mat.list[[k]],
+        1,
+        0,
+        method,
+        info = sprintf("sector level %d", k)
+      )
+    }
+  }
+})
+
+test_that("the compiled weights reject malformed input", {
+  mx <- sparse_input(add_test_margins(banded_core(4)))
+  wcpp <- moneca:::.mf2_weights_sparse_cpp
+  expect_error(wcpp(mx@p, mx@i, mx@x, 1L, 1, 1, 0, FALSE), "at least 2")
+  expect_error(wcpp(mx@p, mx@i, mx@x, 6L, 1, 1, 0, FALSE), "length n \\+ 1")
+  expect_error(
+    wcpp(mx@p, mx@i, mx@x[-1], 5L, 1, 1, 0, FALSE),
+    "i and x must have length"
+  )
+  bad_i <- mx@i
+  bad_i[1] <- 7L
+  expect_error(wcpp(mx@p, bad_i, mx@x, 5L, 1, 1, 0, FALSE), "out of range")
+  bad_i <- mx@i
+  bad_i[1:2] <- bad_i[2:1]
+  expect_error(wcpp(mx@p, bad_i, mx@x, 5L, 1, 1, 0, FALSE), "increasing")
+  bad_p <- mx@p
+  bad_p[3] <- bad_p[2] - 1L
+  expect_error(wcpp(bad_p, mx@i, mx@x, 5L, 1, 1, 0, FALSE), "non-decreasing")
+  expect_error(
+    moneca:::.mf2_level_weights_sparse(mx, 1, 0, "max"),
+    "symmetric_method"
+  )
+})

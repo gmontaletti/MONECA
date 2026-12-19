@@ -147,9 +147,9 @@
 #' }
 #' \code{\link{moneca_fast2}} reproduces the \code{moneca()} segmentation
 #' without enumerating cliques and accepts sparse \code{Matrix} input. On the
-#' same tables, measured with moneca 1.9.1, it completes in about 13 ms
-#' (dense) or 20 ms (sparse) on the 286 ATECO groups and in about 0.5 s with a
-#' peak of 0.35 GB on the sparse 7,967-node matrix.
+#' same tables, measured with moneca 1.9.2, it completes in about 13 ms
+#' (dense) or 4 ms (sparse) on the 286 ATECO groups and in about 0.22 s with a
+#' peak of 0.32 GB on the sparse 7,967-node matrix.
 #'
 #' @note Setting \code{use.sparse = TRUE} (or passing a \code{dgCMatrix}, which
 #'   triggers the sparse path automatically) requires the \code{Matrix} package

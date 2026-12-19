@@ -153,17 +153,17 @@ seg_fast2 <- moneca_fast2(mobility_data, segment.levels = 3, has_margins = "auto
 
 #### Scalability on real mobility tables
 
-`moneca()` and `moneca_fast()` enumerate the cliques of the network of relative risks above `cut.off` at each level. On real mobility tables this network is dense and the number of cliques grows explosively, so both functions are practical only on small tables. Measured on the tables shipped in `inst/extdata` (default parameters, `segment.levels = 3`, `cut.off = 1`, memory capped at 32 GB; memory is the peak footprint of the process): the `moneca()` and `moneca_fast()` columns with moneca 1.9.0, the `moneca_fast2()` column with moneca 1.9.1.
+`moneca()` and `moneca_fast()` enumerate the cliques of the network of relative risks above `cut.off` at each level. On real mobility tables this network is dense and the number of cliques grows explosively, so both functions are practical only on small tables. Measured on the tables shipped in `inst/extdata` (default parameters, `segment.levels = 3`, `cut.off = 1`, memory capped at 32 GB; memory is the peak footprint of the process): the `moneca()` and `moneca_fast()` columns with moneca 1.9.0, the `moneca_fast2()` column with moneca 1.9.2.
 
 | Table | `moneca()` | `moneca_fast()` | `moneca_fast2()` |
 |---|---|---|---|
 | 127 occupations (`profession_matrix_lombardia.rds`) | exceeds 32 GB after about 33 s | exceeds 32 GB after about 33 s | completes, about 0.26 GB |
-| 286 ATECO groups (`sector_matrix_lombardia.rds`) | exceeds 32 GB after about 50 s | exceeds 32 GB after about 50 s | about 13 ms dense, 20 ms sparse, about 0.27 GB |
+| 286 ATECO groups (`sector_matrix_lombardia.rds`) | exceeds 32 GB after about 50 s | exceeds 32 GB after about 50 s | about 13 ms dense, 4 ms sparse, about 0.26 GB |
 | ATECO division x occupation, 50 largest nodes | exceeds 32 GB after about 170 s | completes (0.35 s, sparse) | completes |
-| ATECO division x occupation, 100 largest nodes | not run | exceeds 32 GB after about 30 s (sparse) | not measured (250 nodes: about 12 ms dense, 21 ms sparse) |
-| ATECO division x occupation, 7,967 nodes (`sector_profession_matrix_lombardia.rds`) | not run | exceeds 32 GB after about 2.6 min (sparse) | 0.52 s and 0.35 GB sparse; 2.6 s and 2.1 GB dense |
+| ATECO division x occupation, 100 largest nodes | not run | exceeds 32 GB after about 30 s (sparse) | not measured (250 nodes: about 11 ms dense, 3.5 ms sparse) |
+| ATECO division x occupation, 7,967 nodes (`sector_profession_matrix_lombardia.rds`) | not run | exceeds 32 GB after about 2.6 min (sparse) | 0.22 s and 0.32 GB sparse (0.12 s with `symmetric_method = "min"`); 2.6 s and 2.1 GB dense |
 
-`moneca_fast2()` produces the same `segment.list` as `moneca()` in the package tests on synthetic matrices, and the same as `moneca_fast()` where the latter completes on the real tables. For real, dense tables beyond a few dozen categories use `moneca_fast2()`. With moneca 1.9.1 the sparse path is faster than the dense one from about 1,000 nodes (submatrices of the largest nodes of the 7,967-node table); the dense path remains preferable for small or full tables such as the 286 ATECO groups.
+`moneca_fast2()` produces the same `segment.list` as `moneca()` in the package tests on synthetic matrices, and the same as `moneca_fast()` where the latter completes on the real tables. For real, dense tables beyond a few dozen categories use `moneca_fast2()`. With moneca 1.9.2 the sparse path is faster than the dense one on every measured table from 250 nodes up (submatrices of the largest nodes of the 7,967-node table, and the 286 ATECO groups); on the 50-node submatrix both take about 1 ms. On the full 7,967-node table the working memory of the sparse path (peak minus the footprint after loading the data) is about 0.05 GB, against 1.4 GB for the dense path.
 
 ```r
 # Sparse input (dgCMatrix) for a large classification table
@@ -243,7 +243,7 @@ If you use moneca in your research, please cite:
 ```
 # Current package:
 Montaletti, G. (2026). moneca: Mobility Network Clustering Analysis.
-R package version 1.9.1. https://github.com/gmontaletti/moneca
+R package version 1.9.2. https://github.com/gmontaletti/moneca
 
 # Original algorithm and methodology:
 Touboel, J., & Larsen, A. G. (2017). Mapping the Social Class Structure:

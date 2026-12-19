@@ -5,3 +5,7 @@
     .Call(`_moneca_mf2_merge_sparse_cpp`, edge_row, edge_col, n, p, i)
 }
 
+.mf2_weights_sparse_cpp <- function(p, i, x, n, total_mobility, cut_off, small_cell_reduction, sym_min) {
+    .Call(`_moneca_mf2_weights_sparse_cpp`, p, i, x, n, total_mobility, cut_off, small_cell_reduction, sym_min)
+}
+

@@ -1101,20 +1101,20 @@ network is dense and the number of cliques grows explosively with its
 density, so both functions are practical only on small tables. Measured on the
 tables shipped in `inst/extdata` (default parameters, `segment.levels = 3`,
 `cut.off = 1`, memory capped at 32 GB), with moneca 1.9.0 for `moneca()` and
-`moneca_fast()` and with moneca 1.9.1 for `moneca_fast2()`:
+`moneca_fast()` and with moneca 1.9.2 for `moneca_fast2()`:
 
 - 127 occupations (`profession_matrix_lombardia.rds`): `moneca()` and
   `moneca_fast()` exceed the cap after about 33 s;
 - 286 ATECO groups (`sector_matrix_lombardia.rds`): both exceed the cap after
   about 50 s, while `moneca_fast2()` completes in about 13 ms (dense) or
-  20 ms (sparse) with a peak of about 0.27 GB;
+  4 ms (sparse) with a peak of about 0.26 GB;
 - ATECO division by occupation (`sector_profession_matrix_lombardia.rds`,
   7,967 nodes): `moneca()` exceeds the cap already on the submatrix of the 50
   largest nodes, `moneca_fast(use.sparse = TRUE)` on the submatrix of the 100
   largest nodes and on the full matrix; `moneca_fast2()` segments the full
-  sparse matrix in about 0.5 s with a peak of 0.35 GB (dense path: about
-  2.6 s and 2.1 GB). The sparse path is faster than the dense one from
-  about 1,000 nodes.
+  sparse matrix in about 0.22 s with a peak of 0.32 GB (dense path: about
+  2.6 s and 2.1 GB). The sparse path is faster than the dense one on every
+  measured submatrix from 250 nodes up.
 
 For real, dense tables beyond a few dozen categories use `moneca_fast2()`.
 The code below is not evaluated in this vignette:
