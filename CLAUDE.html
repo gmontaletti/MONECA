@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@
 <div class="section level2">
 <h2 id="about-moneca">About moneca<a class="anchor" aria-label="anchor" href="#about-moneca"></a></h2>
 <p>moneca (Mobility Network Clustering Analysis) is an R package that creates weighted networks from mobility tables and uses cliques to create discrete and nested clusters. The package analyzes social mobility patterns through graph-theoretic approaches.</p>
-<p><strong>Current Status (v1.9.1)</strong>: The package exports 37 functions, organized into core analysis, data generation, modern visualization, analysis tools, directed analysis, and legacy compatibility functions. The <code>symmetric_method</code> parameter in <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> supports min-reciprocity clustering, and directed asymmetry diagnostics are available via <code><a href="reference/compute_asymmetry_scores.html">compute_asymmetry_scores()</a></code> and <code><a href="reference/flag_asymmetric_segments.html">flag_asymmetric_segments()</a></code>. Scalable clustering backends (hierarchical DC-SBM, with bipartite / flow / NMF / DuckDB directions planned) live in the sister package <a href="https://github.com/gmontaletti/monecascale" class="external-link"><code>monecascale</code></a> — see <code>reference/moneca/SCALING_ROADMAP.md</code> for the full roadmap.</p>
+<p><strong>Current Status (v1.9.2)</strong>: The package exports 37 functions, organized into core analysis, data generation, modern visualization, analysis tools, directed analysis, and legacy compatibility functions. The <code>symmetric_method</code> parameter in <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> supports min-reciprocity clustering, and directed asymmetry diagnostics are available via <code><a href="reference/compute_asymmetry_scores.html">compute_asymmetry_scores()</a></code> and <code><a href="reference/flag_asymmetric_segments.html">flag_asymmetric_segments()</a></code>. Scalable clustering backends (hierarchical DC-SBM, with bipartite / flow / NMF / DuckDB directions planned) live in the sister package <a href="https://github.com/gmontaletti/monecascale" class="external-link"><code>monecascale</code></a> — see <code>reference/moneca/SCALING_ROADMAP.md</code> for the full roadmap.</p>
 </div>
 <div class="section level2">
 <h2 id="package-development-commands">Package Development Commands<a class="anchor" aria-label="anchor" href="#package-development-commands"></a></h2>
@@ -467,7 +467,7 @@
 <ul><li>Added <code>symmetric_method</code> parameter to <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> for min-reciprocity clustering</li>
 <li>Added directed asymmetry diagnostics (<code><a href="reference/compute_asymmetry_scores.html">compute_asymmetry_scores()</a></code>, <code><a href="reference/flag_asymmetric_segments.html">flag_asymmetric_segments()</a></code>)</li>
 <li>Demoted <code><a href="reference/refine_segments.html">refine_segments()</a></code> and <code><a href="reference/compare_moneca_results.html">compare_moneca_results()</a></code> to internal after evaluation on real data</li>
-<li>37 exported functions (see the Exported API section); <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> added in 1.8.0; sparse input to <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> added in 1.9.0; compiled (Rcpp) sparse merge loop in 1.9.1.</li>
+<li>37 exported functions (see the Exported API section); <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> added in 1.8.0; sparse input to <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> added in 1.9.0; compiled (Rcpp) sparse merge loop in 1.9.1; compiled sparse weights in 1.9.2.</li>
 <li>Sparse-matrix support in <code>moneca_fast(use.sparse = TRUE)</code> now preserves sparsity end-to-end through dedicated helpers in <code>R/sparse_helpers.R</code>; memory scales with <code>nnz(mx)</code>.</li>
 </ul></div>
 </div>

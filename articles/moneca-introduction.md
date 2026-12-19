@@ -1759,7 +1759,7 @@ memory capped at 32 GB), with moneca 1.9.0 for
 [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
 and
 [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
-and with moneca 1.9.1 for
+and with moneca 1.9.2 for
 [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md):
 
 - 127 occupations (`profession_matrix_lombardia.rds`):
@@ -1770,8 +1770,8 @@ and with moneca 1.9.1 for
 - 286 ATECO groups (`sector_matrix_lombardia.rds`): both exceed the cap
   after about 50 s, while
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  completes in about 13 ms (dense) or 20 ms (sparse) with a peak of
-  about 0.27 GB;
+  completes in about 13 ms (dense) or 4 ms (sparse) with a peak of about
+  0.26 GB;
 - ATECO division by occupation
   (`sector_profession_matrix_lombardia.rds`, 7,967 nodes):
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
@@ -1779,9 +1779,9 @@ and with moneca 1.9.1 for
   `moneca_fast(use.sparse = TRUE)` on the submatrix of the 100 largest
   nodes and on the full matrix;
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  segments the full sparse matrix in about 0.5 s with a peak of 0.35 GB
+  segments the full sparse matrix in about 0.22 s with a peak of 0.32 GB
   (dense path: about 2.6 s and 2.1 GB). The sparse path is faster than
-  the dense one from about 1,000 nodes.
+  the dense one on every measured submatrix from 250 nodes up.
 
 For real, dense tables beyond a few dozen categories use
 [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md).
@@ -1926,7 +1926,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices datasets  utils     methods   base     
 #> 
 #> other attached packages:
-#> [1] moneca_1.9.1
+#> [1] moneca_1.9.2
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] viridis_0.6.5      sass_0.5.0         generics_0.1.4     tidyr_1.3.2       

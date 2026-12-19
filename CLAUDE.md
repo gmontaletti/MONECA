@@ -10,7 +10,7 @@ creates weighted networks from mobility tables and uses cliques to
 create discrete and nested clusters. The package analyzes social
 mobility patterns through graph-theoretic approaches.
 
-**Current Status (v1.9.1)**: The package exports 37 functions, organized
+**Current Status (v1.9.2)**: The package exports 37 functions, organized
 into core analysis, data generation, modern visualization, analysis
 tools, directed analysis, and legacy compatibility functions. The
 `symmetric_method` parameter in
@@ -465,7 +465,8 @@ devtools::build_vignettes()
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
   added in 1.8.0; sparse input to
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  added in 1.9.0; compiled (Rcpp) sparse merge loop in 1.9.1.
+  added in 1.9.0; compiled (Rcpp) sparse merge loop in 1.9.1; compiled
+  sparse weights in 1.9.2.
 - Sparse-matrix support in `moneca_fast(use.sparse = TRUE)` now
   preserves sparsity end-to-end through dedicated helpers in
   `R/sparse_helpers.R`; memory scales with `nnz(mx)`.

@@ -642,7 +642,7 @@ seg
 ```
 
 Con le impostazioni predefinite (`segment.levels = 3`, `cut.off = 1`,
-`small.cell.reduction = 0`) l’esecuzione ha richiesto 0,006 secondi.
+`small.cell.reduction = 0`) l’esecuzione ha richiesto 0,008 secondi.
 
 La vignetta non esegue
 [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
@@ -678,7 +678,7 @@ fatte sulle tabelle in `inst/extdata` (impostazioni predefinite, limite
 di memoria di 32 GB), con moneca 1.9.0 per
 [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md) e
 [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
-e con moneca 1.9.1 per
+e con moneca 1.9.2 per
 [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md),
 danno questi risultati:
 
@@ -693,8 +693,8 @@ danno questi risultati:
   [`moneca_fast()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast.md)
   superano il limite dopo circa 50 secondi, mentre
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  termina in circa 13 millisecondi sulla matrice densa e in 20
-  millisecondi su quella sparsa, con un picco di circa 0,27 GB;
+  termina in circa 13 millisecondi sulla matrice densa e in 4
+  millisecondi su quella sparsa, con un picco di circa 0,26 GB;
 - divisione ATECO × professione
   (`sector_profession_matrix_lombardia.rds`, 7.967 categorie):
   [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
@@ -702,10 +702,10 @@ danno questi risultati:
   `moneca_fast(use.sparse = TRUE)` su quella delle 100 maggiori e sulla
   matrice completa;
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
-  segmenta la matrice completa in forma sparsa in circa mezzo secondo
-  con un picco di 0,35 GB (in forma densa circa 2,6 secondi e 2,1 GB).
-  Il percorso sparso è più veloce di quello denso da circa 1.000
-  categorie in su.
+  segmenta la matrice completa in forma sparsa in circa 0,22 secondi con
+  un picco di 0,32 GB (in forma densa circa 2,6 secondi e 2,1 GB). Il
+  percorso sparso è più veloce di quello denso su tutte le sottomatrici
+  misurate da 250 categorie in su.
 
 Per le tabelle reali con più di qualche decina di categorie si usa
 quindi

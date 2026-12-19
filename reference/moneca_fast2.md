@@ -247,16 +247,17 @@ run on the matrix with totals appended.
 
 **Sparse input.** When `mx` is a `sparseMatrix` the computation never
 builds a dense matrix of the size of `mx`: the relative risks are
-computed on the non-zero cells only, the merge loop runs in compiled
-code (C++, via Rcpp) and tests adjacency directly on the column
-structure of the sparse weight matrix, and the levels are aggregated
-with sparse products. Memory therefore grows with the number of non-zero
-cells, not with the square of the number of categories. The segments are
-the same as those returned for `as.matrix(mx)`, and `mat.list` holds the
-same values as `dgCMatrix` objects. The options that rely on dense
-computations are not available with sparse input and raise an error:
-`cut.off < 0`, `auto_tune = TRUE` and `reduce_density = TRUE` or
-`"auto"`. Convert `mx` with
+computed on the non-zero cells only, the weight matrix and the merge
+loop are computed in compiled code (C++, via Rcpp) on the column
+structure of the sparse matrices (the weights in one pass, the merge
+loop testing adjacency directly on the structure of the weight matrix),
+and the levels are aggregated with sparse products. Memory therefore
+grows with the number of non-zero cells, not with the square of the
+number of categories. The segments are the same as those returned for
+`as.matrix(mx)`, and `mat.list` holds the same values as `dgCMatrix`
+objects. The options that rely on dense computations are not available
+with sparse input and raise an error: `cut.off < 0`, `auto_tune = TRUE`
+and `reduce_density = TRUE` or `"auto"`. Convert `mx` with
 [`as.matrix()`](https://rdrr.io/r/base/matrix.html) to use them.
 
 **Unsupported options.** The

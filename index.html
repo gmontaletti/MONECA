@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -274,7 +274,7 @@ GitHub: <a href="https://github.com/gmontaletti" class="external-link uri">https
 <div class="section level4">
 <h4 id="scalability-on-real-mobility-tables">Scalability on real mobility tables<a class="anchor" aria-label="anchor" href="#scalability-on-real-mobility-tables"></a>
 </h4>
-<p><code><a href="reference/moneca.html">moneca()</a></code> and <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> enumerate the cliques of the network of relative risks above <code>cut.off</code> at each level. On real mobility tables this network is dense and the number of cliques grows explosively, so both functions are practical only on small tables. Measured on the tables shipped in <code>inst/extdata</code> (default parameters, <code>segment.levels = 3</code>, <code>cut.off = 1</code>, memory capped at 32 GB; memory is the peak footprint of the process): the <code><a href="reference/moneca.html">moneca()</a></code> and <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> columns with moneca 1.9.0, the <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> column with moneca 1.9.1.</p>
+<p><code><a href="reference/moneca.html">moneca()</a></code> and <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> enumerate the cliques of the network of relative risks above <code>cut.off</code> at each level. On real mobility tables this network is dense and the number of cliques grows explosively, so both functions are practical only on small tables. Measured on the tables shipped in <code>inst/extdata</code> (default parameters, <code>segment.levels = 3</code>, <code>cut.off = 1</code>, memory capped at 32 GB; memory is the peak footprint of the process): the <code><a href="reference/moneca.html">moneca()</a></code> and <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> columns with moneca 1.9.0, the <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> column with moneca 1.9.2.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -299,7 +299,7 @@ GitHub: <a href="https://github.com/gmontaletti" class="external-link uri">https
 <td>286 ATECO groups (<code>sector_matrix_lombardia.rds</code>)</td>
 <td>exceeds 32 GB after about 50 s</td>
 <td>exceeds 32 GB after about 50 s</td>
-<td>about 13 ms dense, 20 ms sparse, about 0.27 GB</td>
+<td>about 13 ms dense, 4 ms sparse, about 0.26 GB</td>
 </tr>
 <tr>
 <td>ATECO division x occupation, 50 largest nodes</td>
@@ -311,17 +311,17 @@ GitHub: <a href="https://github.com/gmontaletti" class="external-link uri">https
 <td>ATECO division x occupation, 100 largest nodes</td>
 <td>not run</td>
 <td>exceeds 32 GB after about 30 s (sparse)</td>
-<td>not measured (250 nodes: about 12 ms dense, 21 ms sparse)</td>
+<td>not measured (250 nodes: about 11 ms dense, 3.5 ms sparse)</td>
 </tr>
 <tr>
 <td>ATECO division x occupation, 7,967 nodes (<code>sector_profession_matrix_lombardia.rds</code>)</td>
 <td>not run</td>
 <td>exceeds 32 GB after about 2.6 min (sparse)</td>
-<td>0.52 s and 0.35 GB sparse; 2.6 s and 2.1 GB dense</td>
+<td>0.22 s and 0.32 GB sparse (0.12 s with <code>symmetric_method = "min"</code>); 2.6 s and 2.1 GB dense</td>
 </tr>
 </tbody>
 </table>
-<p><code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> produces the same <code>segment.list</code> as <code><a href="reference/moneca.html">moneca()</a></code> in the package tests on synthetic matrices, and the same as <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> where the latter completes on the real tables. For real, dense tables beyond a few dozen categories use <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code>. With moneca 1.9.1 the sparse path is faster than the dense one from about 1,000 nodes (submatrices of the largest nodes of the 7,967-node table); the dense path remains preferable for small or full tables such as the 286 ATECO groups.</p>
+<p><code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code> produces the same <code>segment.list</code> as <code><a href="reference/moneca.html">moneca()</a></code> in the package tests on synthetic matrices, and the same as <code><a href="reference/moneca_fast.html">moneca_fast()</a></code> where the latter completes on the real tables. For real, dense tables beyond a few dozen categories use <code><a href="reference/moneca_fast2.html">moneca_fast2()</a></code>. With moneca 1.9.2 the sparse path is faster than the dense one on every measured table from 250 nodes up (submatrices of the largest nodes of the 7,967-node table, and the 286 ATECO groups); on the 50-node submatrix both take about 1 ms. On the full 7,967-node table the working memory of the sparse path (peak minus the footprint after loading the data) is about 0.05 GB, against 1.4 GB for the dense path.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Sparse input (dgCMatrix) for a large classification table</span></span>
 <span><span class="va">mx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"sector_profession_matrix_lombardia.rds"</span>,</span>
@@ -410,7 +410,7 @@ GitHub: <a href="https://github.com/gmontaletti" class="external-link uri">https
 <p>If you use moneca in your research, please cite:</p>
 <pre><code># Current package:
 Montaletti, G. (2026). moneca: Mobility Network Clustering Analysis.
-R package version 1.9.1. https://github.com/gmontaletti/moneca
+R package version 1.9.2. https://github.com/gmontaletti/moneca
 
 # Original algorithm and methodology:
 Touboel, J., &amp; Larsen, A. G. (2017). Mapping the Social Class Structure:

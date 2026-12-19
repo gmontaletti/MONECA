@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Giampaolo
 Montaletti</h4>
             
-            <h4 data-toc-skip class="date">2026-12-18</h4>
+            <h4 data-toc-skip class="date">2026-12-19</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/gmontaletti/MONECA/blob/master/vignettes/moneca-introduction.Rmd" class="external-link"><code>vignettes/moneca-introduction.Rmd</code></a></small>
       <div class="d-none name"><code>moneca-introduction.Rmd</code></div>
@@ -1809,7 +1809,7 @@ functions are practical only on small tables. Measured on the tables
 shipped in <code>inst/extdata</code> (default parameters,
 <code>segment.levels = 3</code>, <code>cut.off = 1</code>, memory capped
 at 32 GB), with moneca 1.9.0 for <code><a href="../reference/moneca.html">moneca()</a></code> and
-<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> and with moneca 1.9.1 for
+<code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> and with moneca 1.9.2 for
 <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>:</p>
 <ul>
 <li>127 occupations (<code>profession_matrix_lombardia.rds</code>):
@@ -1817,16 +1817,17 @@ at 32 GB), with moneca 1.9.0 for <code><a href="../reference/moneca.html">moneca
 after about 33 s;</li>
 <li>286 ATECO groups (<code>sector_matrix_lombardia.rds</code>): both
 exceed the cap after about 50 s, while <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>
-completes in about 13 ms (dense) or 20 ms (sparse) with a peak of about
-0.27 GB;</li>
+completes in about 13 ms (dense) or 4 ms (sparse) with a peak of about
+0.26 GB;</li>
 <li>ATECO division by occupation
 (<code>sector_profession_matrix_lombardia.rds</code>, 7,967 nodes):
 <code><a href="../reference/moneca.html">moneca()</a></code> exceeds the cap already on the submatrix of the 50
 largest nodes, <code>moneca_fast(use.sparse = TRUE)</code> on the
 submatrix of the 100 largest nodes and on the full matrix;
-<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segments the full sparse matrix in about 0.5
-s with a peak of 0.35 GB (dense path: about 2.6 s and 2.1 GB). The
-sparse path is faster than the dense one from about 1,000 nodes.</li>
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segments the full sparse matrix in about
+0.22 s with a peak of 0.32 GB (dense path: about 2.6 s and 2.1 GB). The
+sparse path is faster than the dense one on every measured submatrix
+from 250 nodes up.</li>
 </ul>
 <p>For real, dense tables beyond a few dozen categories use
 <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>. The code below is not evaluated in this
@@ -1971,7 +1972,7 @@ documentation</li>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices datasets  utils     methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] moneca_1.9.1</span></span>
+<span><span class="co">#&gt; [1] moneca_1.9.2</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] viridis_0.6.5      sass_0.5.0         generics_0.1.4     tidyr_1.3.2       </span></span>

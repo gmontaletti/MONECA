@@ -1,5 +1,19 @@
 # Changelog
 
+## moneca 1.9.2
+
+### Performance
+
+- On sparse input,
+  [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
+  now computes the weight matrix of each level in compiled code (Rcpp),
+  in one pass over the column structure of the sparse matrix. On the
+  7,967-node ATECO × occupation matrix shipped in `inst/extdata` (median
+  of repeated runs, same machine), a complete run with
+  `symmetric_method = "sum"` falls from 0.35 s to 0.22 s, and with
+  `symmetric_method = "min"` from 4.5 s to 0.12 s. Segments and
+  `mat.list` are unchanged. The dense path is unchanged.
+
 ## moneca 1.9.1
 
 ### Performance
@@ -10,7 +24,9 @@
   ATECO × occupation matrix shipped in `inst/extdata` the run time falls
   from about 2.8 s to about 0.6 s. The segments are unchanged. The
   package now contains compiled code and requires a C++ compiler when
-  installed from source.
+  installed from source. Correction (1.9.2): the timing above was
+  measured on a build without compiler optimisation; on an optimised
+  build the run takes about 0.35 s with 1.9.1 (3.1 s with 1.9.0).
 - The final relabelling step of each level of
   [`moneca_fast2()`](https://gmontaletti.github.io/MONECA/reference/moneca_fast2.md)
   no longer scans the membership once per segment.

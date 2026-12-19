@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">moneca</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Giampaolo
 Montaletti</h4>
             
-            <h4 data-toc-skip class="date">2026-12-18</h4>
+            <h4 data-toc-skip class="date">2026-12-19</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/gmontaletti/MONECA/blob/master/vignettes/moneca_fast2_tecnica_it.Rmd" class="external-link"><code>vignettes/moneca_fast2_tecnica_it.Rmd</code></a></small>
       <div class="d-none name"><code>moneca_fast2_tecnica_it.Rmd</code></div>
@@ -1851,25 +1851,25 @@ ogni livello.</p>
 <tr class="odd">
 <td align="right">10</td>
 <td align="right">35</td>
-<td align="right">0.407</td>
+<td align="right">0.330</td>
 <td align="right">0.001</td>
 </tr>
 <tr class="even">
 <td align="right">30</td>
 <td align="right">119</td>
-<td align="right">0.420</td>
+<td align="right">0.373</td>
 <td align="right">0.001</td>
 </tr>
 <tr class="odd">
 <td align="right">60</td>
 <td align="right">313</td>
-<td align="right">0.633</td>
+<td align="right">0.671</td>
 <td align="right">0.002</td>
 </tr>
 <tr class="even">
 <td align="right">100</td>
 <td align="right">943</td>
-<td align="right">2.870</td>
+<td align="right">3.734</td>
 <td align="right">0.003</td>
 </tr>
 </tbody>
@@ -1878,7 +1878,7 @@ ogni livello.</p>
 cliques diventa impraticabile già con poche decine di categorie. Le
 misure fatte sulle tabelle in <code>inst/extdata</code> (impostazioni
 predefinite, limite di memoria di 32 GB), con moneca 1.9.0 per
-<code><a href="../reference/moneca.html">moneca()</a></code> e <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> e con moneca 1.9.1
+<code><a href="../reference/moneca.html">moneca()</a></code> e <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> e con moneca 1.9.2
 per <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code>, danno questi risultati:</p>
 <ul>
 <li>professioni (127 categorie): <code><a href="../reference/moneca.html">moneca()</a></code> e
@@ -1887,19 +1887,22 @@ secondi;</li>
 <li>gruppi ATECO (286 categorie): <code><a href="../reference/moneca.html">moneca()</a></code> e
 <code><a href="../reference/moneca_fast.html">moneca_fast()</a></code> superano il limite dopo circa 50 secondi;
 <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> termina in circa 13 millisecondi sulla
-matrice densa e in 20 millisecondi su quella sparsa, con un picco di
-circa 0,27 GB;</li>
+matrice densa e in 4 millisecondi su quella sparsa, con un picco di
+circa 0,26 GB;</li>
 <li>divisione ATECO × professione (7.967 categorie):
 <code><a href="../reference/moneca.html">moneca()</a></code> supera il limite già sulla sottomatrice delle 50
 categorie maggiori, <code>moneca_fast(use.sparse = TRUE)</code> su
 quella delle 100 maggiori e sulla matrice completa;
-<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segmenta la matrice completa in circa 0,5
-secondi con un picco di 0,35 GB in forma sparsa e in circa 2,6 secondi
-con 2,1 GB in forma densa. Con il ciclo di fusione compilato della 1.9.1
-il percorso sparso è più veloce di quello denso da circa 1.000 categorie
-in su (con la 1.9.0 i due percorsi si equivalevano solo intorno alle
-8.000 categorie); l’impronta di lavoro, cioè il picco meno la memoria
-dopo il caricamento dei dati, è di circa 0,1 GB contro 1,4 GB.</li>
+<code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> segmenta la matrice completa in circa 0,22
+secondi con un picco di 0,32 GB in forma sparsa (0,12 secondi con
+<code>symmetric_method = "min"</code>) e in circa 2,6 secondi con 2,1 GB
+in forma densa. Con il ciclo di fusione compilato (1.9.1) e il calcolo
+compilato dei pesi (1.9.2) il percorso sparso è più veloce di quello
+denso su tutte le sottomatrici misurate da 250 categorie in su; a 50
+categorie i due percorsi impiegano circa un millisecondo (con la 1.9.0,
+senza codice compilato, i due percorsi si equivalevano solo intorno alle
+8.000 categorie). L’impronta di lavoro, cioè il picco meno la memoria
+dopo il caricamento dei dati, è di circa 0,05 GB contro 1,4 GB.</li>
 </ul>
 <p>Il costo di <code><a href="../reference/moneca_fast2.html">moneca_fast2()</a></code> è proporzionale al numero di
 test di fusione, quello di <code><a href="../reference/moneca.html">moneca()</a></code> e
