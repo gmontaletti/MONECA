@@ -1,3 +1,19 @@
+# moneca (development version)
+
+## New Data
+
+* New dataset `inst/extdata/employer_matrix_lombardia.rds`, a sparse
+  10,001 x 10,001 `dgCMatrix` between the 10,000 employers with the most
+  hirings of residents of Lombardy (2016-06-30 to 2026-06-30), plus a
+  `Total` row and column. It counts the same transitions as the other
+  matrices (closed transitions between employment episodes with more than
+  8 days without employment): the 2,689,836 transitions with both ends
+  among the 10,000 employers, 34.8% of the 7,718,812 transitions. These
+  employers account for 53.4% of hirings. Labels are anonymous: the hiring
+  rank and the modal ATECO group of the employer (for example
+  `"D00001 – 47.7 ..."`); no employer identifier is included. Analyse it
+  with `moneca_fast2()` on the sparse path.
+
 # moneca 1.9.2
 
 ## Performance
