@@ -642,7 +642,7 @@ seg
 ```
 
 Con le impostazioni predefinite (`segment.levels = 3`, `cut.off = 1`,
-`small.cell.reduction = 0`) l’esecuzione ha richiesto 0,008 secondi.
+`small.cell.reduction = 0`) l’esecuzione ha richiesto 0,007 secondi.
 
 La vignetta non esegue
 [`moneca()`](https://gmontaletti.github.io/MONECA/reference/moneca.md)
